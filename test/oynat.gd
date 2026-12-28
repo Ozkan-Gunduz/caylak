@@ -45,7 +45,7 @@ func _vurus(i: int, resim: bool) -> void:
 		await _kare("%d_2_guc" % i)
 	sahne._birak()
 	await _bekle(12)
-	var x: float = [2.6, -2.9, 2.2, -2.4][i % 4] if resim else -signf(sahne.savunmaci.position.x - sahne.top_yeri.x * 0.55) * randf_range(1.6, 3.0)
+	var x: float = [2.6, -2.9, 2.2, -2.4][i % 4] if resim else -signf(sahne.savunmaci.position.x - sahne.top_yeri.x * 0.55) * randf_range(2.3, 3.2)
 	var y: float = [0.5, 1.7, 0.9, 1.2][i % 4]
 	sahne.parmak = sahne.kam.unproject_position(Vector3(x, y, 0))
 	sahne._bas()

@@ -302,7 +302,10 @@ func _serbest(v: Vector3) -> void:
 	yol = 0.0
 
 func _physics_process(dt: float) -> void:
-	if hal == Hal.UCUS:
+	if hal <= Hal.VURUS:
+		# donmuş cisim bir önceki hareketini bitirebiliyor; vuruşa kadar yerinde tut
+		top.global_transform = Transform3D(top.global_basis, top_yeri)
+	elif hal == Hal.UCUS:
 		var once := top.global_position
 		hiz *= exp(-0.18 * dt)
 		yol += hiz * dt

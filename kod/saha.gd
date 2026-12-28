@@ -192,7 +192,7 @@ func _tribun() -> void:
 		var y0 := 1.5 + s * 0.48
 		var z0 := ARKA - s * 0.85
 		_kutu(Vector3(74, 0.48, 0.85), Vector3(0, y0 - 0.55, z0), beton)
-		var karar := lerpf(0.42, 0.16, float(s) / SIRA)
+		var karar := lerpf(0.55, 0.20, float(s) / SIRA)
 		for e in EN:
 			var i := s * EN + e
 			var x := (e - EN / 2.0) * 0.62 + r.randf_range(-0.12, 0.12)
