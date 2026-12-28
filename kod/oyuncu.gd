@@ -14,6 +14,8 @@ const NUMARA_BOY := 256
 var bak_yeri := Vector3.ZERO
 var bakis := 0.0
 var _bakis_simdi := 0.0
+var _hiz := 0.0
+var _tut := -1.0          # klip bu ana gelince donar
 var _yazi: Label
 var _tuval: SubViewport
 var iskelet: Skeleton3D
@@ -80,12 +82,19 @@ func numara(no: int) -> void:
 	_tuval.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func oynat(ad: String, gecis := 0.22, bastan := 0.0) -> void:
+	_tut = -1.0
+	anim.speed_scale = 1.0
 	anim.play(ad, gecis)
 	if bastan > 0.0:
 		anim.seek(bastan, true)
 
 func _process(dt: float) -> void:
 	anim.advance(dt)
+	if _tut >= 0.0 and anim.current_animation_position >= _tut:
+		anim.speed_scale = 0.0
+	var s := exp(-9.0 * dt)
+	_model.position *= s
+	_model.rotation.y *= s
 	_bakis_simdi = move_toward(_bakis_simdi, bakis, dt * 3.0)
 	if _bakis_simdi > 0.001:
 		_basi_cevir(_bakis_simdi)
@@ -106,12 +115,51 @@ func _basi_cevir(w: float) -> void:
 
 ## Klibi t anında dondurur (güç doldururken koşu başı pozu gibi)
 func poz(ad: String, t: float) -> void:
+	_tut = -1.0
 	if anim.current_animation != ad:
 		anim.play(ad, 0.0)
 	anim.speed_scale = 0.0
 	anim.seek(t, true)
 
+## Klibi t0'dan başlatır, t1'de dondurur (dönen topta vuruşa hazır bekleme)
+func tut(ad: String, t0: float, t1: float, gecis := 0.16) -> void:
+	oynat(ad, gecis, t0)
+	_tut = t1
+
+## Düğüm yeni yerine hemen geçer, görüntü oraya kayarak yetişir: sıçrama görünmez
+func yerles(yer: Vector3, aci: float) -> void:
+	var g := _model.global_position
+	var a := _model.global_rotation.y if _model.scale.x > 0.0 else rotation.y
+	position = yer
+	rotation.y = aci
+	_model.position = global_transform.affine_inverse() * g
+	if _model.scale.x > 0.0:
+		_model.rotation.y = wrapf(a - aci, -PI, PI)
+
+func hemen() -> void:
+	_model.position = Vector3.ZERO
+	_model.rotation = Vector3.ZERO
+	_hiz = 0.0
+
+## Hedefe koşar; hızına uyan koşu klibini, ayak kaymayacak tempoda oynatır (m/sn)
+func kos_git(h: Vector3, hiz: float, dt: float) -> void:
+	var d := Vector3(h.x - position.x, 0, h.z - position.z)
+	var u := d.length()
+	_hiz = move_toward(_hiz, minf(hiz, u * 6.0), 16.0 * dt)
+	if u > 0.03:
+		position += d / u * minf(_hiz * dt, u)
+	if _hiz > 0.4:
+		rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), 1.0 - exp(-11.0 * dt))
+	var ad := "kos" if _hiz > 2.9 else ("tempo" if _hiz > 1.3 else ("yuru" if _hiz > 0.3 else "bekle"))
+	if anim.current_animation != ad:
+		oynat(ad, 0.2)
+	if _hiz > 0.3:
+		anim.speed_scale = clampf(_hiz / float(_klipler[ad].hiz), 0.6, 1.7)
+	else:
+		anim.speed_scale = 1.0
+
 func surdur() -> void:
+	_tut = -1.0
 	anim.speed_scale = 1.0
 
 func aynala(evet: bool) -> void:

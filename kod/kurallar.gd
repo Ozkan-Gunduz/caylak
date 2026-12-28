@@ -53,10 +53,28 @@ static func sut_hizi(oz: float, deger: float, kal: int, enerji: float, sert := 0
 
 ## Kalecinin, topun geleceği ana kadar uzanabildiği mesafe.
 ## q: kaleci gücü 0..1, varis: topun çizgiye varış süresi, yukseklik: topun yüksekliği
-static func kaleci_menzili(q: float, kal: int, varis: float, yukseklik: float) -> float:
-	var tepki: float = 0.27 - q * 0.13 + [-0.05, 0.0, 0.07][kal]
-	return [1.22, 1.18, 1.12][kal] * minf(3.45 + q * 0.75, 1.05 + (6.4 + q * 2.2) * maxf(0.0, varis - tepki)) \
+## donen: dönen topa ikinci vuruş; kaleci yakında ve uyanık
+static func kaleci_menzili(q: float, kal: int, varis: float, yukseklik: float, donen := false) -> float:
+	var tepki: float = 0.27 - q * 0.13 + [-0.05, 0.0, 0.07][kal] + (0.02 if donen else 0.0)
+	return ([1.3, 1.3, 1.22][kal] if donen else [1.22, 1.18, 1.12][kal]) * minf(3.45 + q * 0.75, 1.05 + (6.4 + q * 2.2) * maxf(0.0, varis - tepki)) \
 		- maxf(0.0, yukseklik - 1.7) * 0.7
+
+## Dönen topa koşu hızı (oyun birimi/sn)
+static func kosu_hizi(hiz_oz: float, enerji: float, firsat := 0) -> float:
+	return (8.2 + hiz_oz * 0.035) * (1.0 + 0.1 * firsat) / sqrt(yor(enerji))
+
+static func rakip_kosu_hizi(zorluk: float) -> float:
+	return 6.6 + zorluk * 2.4
+
+const ARKADAS_KOSU := 7.4
+
+## Dönen topta vuruş için süre (sn)
+static func donen_sure(zorluk: float, firsat := 0) -> float:
+	return 1.75 + 0.35 * firsat - zorluk * 0.35
+
+## Dönen topu takım arkadaşı vurursa gol olma ihtimali. uzaklik ve savunma: oyun birimi
+static func arkadas_gol(uzaklik: float, savunma: float, q: float) -> float:
+	return clampf(0.62 - uzaklik * 0.02 - (0.22 if savunma < 3.0 else 0.0) - q * 0.12, 0.08, 0.6)
 
 ## İdmandan gelen artış. sonuc 0..1, seviye 1..5, ozellik: şimdiki değer
 static func gelisim(sonuc: float, seviye: int, ozellik: float, enerji: float) -> float:

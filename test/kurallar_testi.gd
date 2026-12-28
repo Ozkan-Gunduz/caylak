@@ -17,6 +17,7 @@ func _init() -> void:
 				"halka": v = K.halka(s.oz, s.kl, int(s.kal), s.en, s.uzak, s.u * K.halka_suresi(s.kl, s.en))
 				"hiz": v = K.sut_hizi(s.oz, s.v, int(s.kal), s.en)
 				"kaleci": v = K.kaleci_menzili(s.q, int(s.kal), s.tc, s.z)
+				"donen": v = K.kaleci_menzili(s.q, int(s.kal), s.tc, s.z, true)
 				"gelisim": v = K.gelisim(s.p, int(s.l), s.es, s.en)
 			var d := absf(v - float(s.c))
 			fark = maxf(fark, d)

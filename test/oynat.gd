@@ -22,6 +22,7 @@ func _basla() -> void:
 		await _direge(true, 3.70, 1.1, 0)
 		await _aut()
 		await _gol_resmi()
+		await _donen_resmi()
 		sahne.yeni()
 		await _bekle(6)
 		sahne._dugme_mi((sahne.dugmeler["forma"] as Rect2).get_center())
@@ -41,6 +42,7 @@ func _basla() -> void:
 			await _vurus(i, false)
 		await _direkler()
 		await _fileler()
+		print("DÖNEN: ", sahne.dokum)
 		print("SONUÇ: ", sahne.atis, " şut, ", sahne.gol, " gol  ", dokum)
 	quit(0)
 
@@ -59,6 +61,7 @@ func _direge(resim: bool, x: float, y: float, i: int) -> Array:
 	sahne.hedef = Vector3(x, y, 0)
 	sahne.uzunluk = Vector2(x - 0.5, 14).length()
 	sahne.kaleci.position.z = 60
+	_bosalt()
 	var once: int = sahne.direk
 	var ilk := 0.0
 	var son := 0.0
@@ -87,7 +90,7 @@ func _fileye(x: float, y: float, resim: String) -> Array:
 	sahne.kal = 2
 	sahne.birakilan = 0.8
 	sahne.hal = sahne.Hal.HEDEF
-	sahne.savunmaci.position.z = 60
+	_bosalt()
 	sahne._vur()
 	sahne.hedef = Vector3(x, y, 0)
 	sahne.kaleci.position.x = 40
@@ -106,6 +109,53 @@ func _fileye(x: float, y: float, resim: String) -> Array:
 	var p: Vector3 = sahne.top.global_position
 	return [snappedf(sahne.saha.file.en_derin, 0.01), snappedf(arka, 0.01), p.snappedf(0.01), sahne.yazi]
 
+## Senin yetiştiğin bir dönen topu baştan sona çeker
+func _donen_resmi() -> void:
+	for deneme in 25:
+		sahne.yeni()
+		sahne.hal = sahne.Hal.BEKLE
+		await _bekle(4)
+		var once: int = sahne.dokum.ben
+		sahne.kal = 0
+		sahne.birakilan = 0.6
+		sahne.hal = sahne.Hal.HEDEF
+		sahne._vur()
+		sahne.hedef = Vector3(sahne.kaleci.position.x + 1.3 * (1 if deneme % 2 else -1), 1.0, 0)
+		sahne.zorla = 1
+		var n := 0
+		var g := 0
+		var bek := 0
+		while sahne.hal != sahne.Hal.SONUC and g < 500:
+			await process_frame
+			g += 1
+			if sahne.hal == sahne.Hal.DONEN and n < 40:
+				n += 1
+				if n % 9 == 1:
+					await _kare("r%02d_a%02d" % [deneme, n])
+			if sahne.dokum.ben > once:
+				bek += 1
+				if bek in [2, 8, 16, 34]:
+					await _kare("r%02d_b%02d" % [deneme, bek])
+				if bek == 12:
+					sahne._bas()
+				if bek == 60:
+					sahne._birak()
+					sahne.kal = 2
+				if bek == 66:
+					sahne.parmak = sahne.kam.unproject_position(Vector3(-3.0 if sahne.kaleci.position.x > 0 else 3.0, 0.9, 0))
+					sahne._bas()
+				if bek == 90:
+					await _kare("r%02d_c1" % deneme)
+				if bek == 104:
+					sahne._birak()
+				if bek in [128, 140, 150, 165]:
+					await _kare("r%02d_d%03d" % [deneme, bek])
+		if sahne.dokum.ben > once:
+			await _bekle(20)
+			await _kare("r%02d_e" % deneme)
+			return
+	push_error("dönen topa hiç yetişilemedi")
+
 func _gol_resmi() -> void:
 	await _fileye(-2.4, 1.7, "g")
 
@@ -122,11 +172,15 @@ func _aut() -> void:
 	sahne.hal = sahne.Hal.HEDEF
 	sahne._vur()
 	sahne.hedef = Vector3(6.5, 2.0, 0)
-	sahne.savunmaci.position.z = 60
+	_bosalt()
 	for g in 260:
 		await process_frame
 		if g in [60, 130, 200, 259]:
 			await _kare("a_%03d" % g)
+
+func _bosalt() -> void:
+	for o: Node3D in [sahne.savunmaci, sahne.savunmaci2, sahne.arkadas]:
+		o.position.z = 60
 
 func _bekle(n: int) -> void:
 	for i in n:
@@ -158,9 +212,27 @@ func _vurus(i: int, resim: bool) -> void:
 	sahne._birak()
 	var g := 0
 	var temas := false
-	while sahne.hal != sahne.Hal.SONUC and g < 420:
+	var bek := 0
+	while sahne.hal != sahne.Hal.SONUC and g < 900:
 		await process_frame
 		g += 1
+		# dönen top sende: insan gibi .25 sn sonra bas, yarı yeşil yarı sarı bırak, köşeye vur
+		if sahne.donen > 0 and sahne.hal == sahne.Hal.BEKLE:
+			bek += 1
+			if bek > 15:
+				bek = 0
+				sahne._bas()
+		elif sahne.donen > 0 and sahne.hal == sahne.Hal.GUC and sahne.bar >= (0.79 if i % 2 else 0.71):
+			sahne._birak()
+		elif sahne.donen > 0 and sahne.hal == sahne.Hal.HEDEF:
+			bek += 1
+			if bek == 14:
+				var s := -1.0 if sahne.kaleci.position.x > 0 else 1.0
+				sahne.parmak = sahne.kam.unproject_position(Vector3(s * randf_range(2.3, 3.2), randf_range(0.3, 1.7), 0))
+				sahne._bas()
+			elif bek == 52:
+				bek = 0
+				sahne._birak()
 		if resim and sahne.hal == sahne.Hal.UCUS and not temas:
 			temas = true
 			await _kare("%d_4_temas" % i)
@@ -168,7 +240,7 @@ func _vurus(i: int, resim: bool) -> void:
 			await _kare("%d_5_ucus_%03d" % [i, g])
 	var ad := "%s/%s" % [["kırmızı", "sarı", "yeşil"][sahne.kal], sahne.yazi]
 	dokum[ad] = int(dokum.get(ad, 0)) + 1
-	if g >= 420:
+	if g >= 900:
 		push_error("Vuruş %d sonuçlanmadı, hal %d" % [i, sahne.hal])
 	if resim:
 		await _bekle(14)
