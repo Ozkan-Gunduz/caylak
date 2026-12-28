@@ -37,7 +37,7 @@ Topun uçuşu ve kalecinin kararı fizik motoruna bağlı değil, `kurallar.gd` 
 - Yeşil en iyi vuruş demek, kesin gol değil.
 - Top parmağın gösterdiği yere değil, nefes alan nişan halkasının içinde bir yere gider.
 - Enerji her şeye işler. 32 altında yeşil çıkmaz. 30 altında yedek başlar, sakatlanabilir.
-- Kaleciden, direkten, savunmadan dönen topta atak sürer; ilk yetişen oynar.
+- Kaleciden, direkten, savunmadan dönen topta atak sürer; ilk yetişen oynar (`_donen_basla`, `_ben_al`, `_arkadas_vur`).
 - Falso, aşırtma, sert şut vb. yetenektir; açılmadan kullanılamaz.
 - Gelişim yavaş: bir sezonda çalışılan özellik 3 ile 5 puan artar.
 - Kötü oynayan önce uyarılır, sonra oyundan alınır.
@@ -46,7 +46,7 @@ Topun uçuşu ve kalecinin kararı fizik motoruna bağlı değil, `kurallar.gd` 
 
 ## Taşıma sırası
 1. Şut sahnesi (var).
-2. Dönen top: takım arkadaşı ve savunma topa koşar, oyuncu yetişirse 1.75 sn'lik ikinci şut. Kaynak: `donBas`, `don`, `benAl`.
+2. Dönen top (var).
 3. Diğer pozisyonlar: `POZ` nesnesi (vole, pen, frikik, ara, orta, kos, kes, mud).
 4. Falso ve havadan top: `yol`, `vurus`, `yer`.
 5. Maç akışı, puanlama, oyundan alınma: `macBasla`, `tik`, `hocaBak`, `sonuc`, `macSon`.

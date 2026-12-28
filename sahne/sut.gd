@@ -532,7 +532,7 @@ func _donen_basla() -> void:
 	kapan.clear()
 	gecikme = {oyuncu: 0.0 if donen < 3 else 99.0, arkadas: randf_range(0.2, 0.6) if donen < 3 else 99.0}
 	for o in rakipler:
-		gecikme[o] = randf_range(0.35, 0.85) - kaleci_gucu * 0.35
+		gecikme[o] = randf_range(0.6, 1.1) - kaleci_gucu * 0.45
 	if kam_gecis:
 		kam_gecis.kill()
 
@@ -603,6 +603,10 @@ func _ben_al(p: Vector3) -> void:
 			d = d.normalized() if d.length() > 0.1 else Vector3.RIGHT
 			# şut yolunun tam üstünde durma
 			kapan[o] = top_yeri + (d + Vector3(0.5 * signf(d.x + 0.01), 0, 0)).normalized() * 1.9
+	# arkadaş da vuruş alanından çıkıp açığa kaçar
+	var ay := arkadas.position - top_yeri
+	if Vector2(ay.x, ay.z).length() < 3.2:
+		kapan[arkadas] = Vector3(top_yeri.x + (3.4 if ay.x > 0.0 else -3.4), 0, maxf(1.8, top_yeri.z - 1.2))
 	var k := _kamera_hedef(top_yeri, true)
 	kam_gecis = create_tween()
 	kam_gecis.tween_method(_kam_ara.bind(kam.global_transform, k[0], kam.fov, float(k[1])), 0.0, 1.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -733,7 +737,9 @@ func _process(dt: float) -> void:
 		for o: Oyuncu in kapan:
 			o.kos_git(kapan[o], 4.0, dt)
 	if hal == Hal.DONEN:
-		var kh := _kamera_hedef(Vector3(clampf(top.global_position.x, -9, 9), 0, clampf(top.global_position.z, 3.0, 16.0)), true)
+		# top ile koşan oyuncu birlikte kadrajda kalır
+		var kp := top.global_position
+		var kh := _kamera_hedef(Vector3(clampf(lerpf(kp.x, oyuncu.position.x, 0.55), -9, 9), 0, clampf(maxf(kp.z, oyuncu.position.z - 1.0), 3.0, 18.0)), true)
 		var ku := 1.0 - exp(-2.6 * dt)
 		_kam_ara(ku, kam.global_transform, kh[0], kam.fov, kh[1])
 	if sure > 0.0 and hal <= Hal.GUC and t > sure:
