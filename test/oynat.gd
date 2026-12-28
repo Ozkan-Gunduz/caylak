@@ -21,6 +21,7 @@ func _basla() -> void:
 			await _vurus(i, true)
 		await _direge(true, 3.70, 1.1, 0)
 		await _aut()
+		await _gol_resmi()
 		sahne.yeni()
 		await _bekle(6)
 		sahne._dugme_mi((sahne.dugmeler["forma"] as Rect2).get_center())
@@ -39,6 +40,7 @@ func _basla() -> void:
 		for i in n:
 			await _vurus(i, false)
 		await _direkler()
+		await _fileler()
 		print("SONUÇ: ", sahne.atis, " şut, ", sahne.gol, " gol  ", dokum)
 	quit(0)
 
@@ -77,6 +79,40 @@ func _direkler() -> void:
 	for h: Array in [[3.70, 0.3], [3.72, 1.1], [3.76, 1.9], [-3.70, 0.8], [1.0, 2.50], [-2.0, 2.46], [3.68, 2.44]]:
 		var r := await _direge(false, h[0], h[1], 0)
 		print("DİREK ", h, " çarpma ", r[0], " önce ", r[1], " sonra ", r[2], " m/sn, tepe ", r[3], " m, ", r[4])
+
+## Kaleci yokken fileye giden top: ne kadar esniyor, içeride kalıyor mu
+func _fileye(x: float, y: float, resim: String) -> Array:
+	sahne.yeni()
+	await _bekle(6)
+	sahne.kal = 2
+	sahne.birakilan = 0.8
+	sahne.hal = sahne.Hal.HEDEF
+	sahne.savunmaci.position.z = 60
+	sahne._vur()
+	sahne.hedef = Vector3(x, y, 0)
+	sahne.kaleci.position.x = 40
+	sahne.saha.file.sifirla()
+	var arka := 0.0
+	var girdi := -1
+	var g := 0
+	while g < 330:
+		await process_frame
+		g += 1
+		arka = minf(arka, sahne.top.global_position.z)
+		if girdi < 0 and sahne.top.global_position.z < -0.9:
+			girdi = g
+		if resim != "" and girdi > 0 and g - girdi in [2, 14, 26, 38, 60, 150]:
+			await _kare("%s_%03d" % [resim, g - girdi])
+	var p: Vector3 = sahne.top.global_position
+	return [snappedf(sahne.saha.file.en_derin, 0.01), snappedf(arka, 0.01), p.snappedf(0.01), sahne.yazi]
+
+func _gol_resmi() -> void:
+	await _fileye(-2.4, 1.7, "g")
+
+func _fileler() -> void:
+	for h: Array in [[0.0, 1.0], [-2.4, 1.7], [3.2, 0.4], [-3.4, 2.1], [1.5, 2.2], [3.45, 1.2]]:
+		var r := await _fileye(h[0], h[1], "")
+		print("FİLE ", h, " esneme ", r[0], " m, en geri z ", r[1], ", son yer ", r[2], ", ", r[3])
 
 func _aut() -> void:
 	sahne.yeni()

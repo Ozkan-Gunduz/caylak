@@ -6,7 +6,7 @@ const YARI := 3.66
 const YUK := 2.44
 const DERIN := 1.8
 const DIREK := 0.06
-var _file: ShaderMaterial
+var file: File
 
 func _ready() -> void:
 	_isik()
@@ -106,41 +106,12 @@ func _kale() -> void:
 	_cubuk(Vector3(-x, 0, 0), Vector3(-x, y, 0))
 	_cubuk(Vector3(x, 0, 0), Vector3(x, y, 0))
 	_cubuk(Vector3(-x, y, 0), Vector3(x, y, 0))
-	_file = ShaderMaterial.new()
-	_file.shader = preload("res://kod/file.gdshader")
-	# arka, üst, yanlar
-	_ag(Vector3(-x, 0, -DERIN), Vector3(2 * x, 0, 0), Vector3(0, y, 0.7), 40, 16)
-	_ag(Vector3(-x, y, -DERIN + 0.7), Vector3(2 * x, 0, 0), Vector3(0, 0, DERIN - 0.7), 40, 8)
-	for k: float in [-x, x]:
-		_ag(Vector3(k, 0, -DERIN), Vector3(0, 0, DERIN), Vector3(0, y, 0), 10, 14)
-		_kati(Vector3(0.05, y, DERIN), Vector3(k, y / 2, -DERIN / 2 - 0.1), 0.0, 1.0)
-	_kati(Vector3(2 * x, y, 0.1), Vector3(0, y / 2, -DERIN + 0.2), 0.05, 1.0)
-
-func _ag(o: Vector3, u: Vector3, v: Vector3, nu: int, nv: int) -> void:
-	var t := SurfaceTool.new()
-	t.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := u.cross(v).normalized()
-	for i in nu + 1:
-		for j in nv + 1:
-			t.set_normal(n)
-			t.set_uv(Vector2(u.length() * i / nu, v.length() * j / nv))
-			t.add_vertex(o + u * (float(i) / nu) + v * (float(j) / nv))
-	for i in nu:
-		for j in nv:
-			var a := i * (nv + 1) + j
-			for q: int in [a, a + 1, a + nv + 1, a + 1, a + nv + 2, a + nv + 1]:
-				t.add_index(q)
-	var m := MeshInstance3D.new()
-	m.mesh = t.commit()
-	m.material_override = _file
-	add_child(m)
-
-func file_salla(yer: Vector3, hiz: float) -> void:
-	_file.set_shader_parameter("nokta", yer)
-	var f := func(g: float) -> void: _file.set_shader_parameter("guc", g)
-	var t := create_tween()
-	t.tween_method(f, 0.0, clampf(hiz * 0.03, 0.15, 0.7), 0.09).set_ease(Tween.EASE_OUT)
-	t.tween_method(f, clampf(hiz * 0.03, 0.15, 0.7), 0.0, 1.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	file = File.new()
+	add_child(file)
+	# yan ve üst filenin dışında ince duvarlar: dışarıdan gelen top içeri girmesin
+	for k: float in [-x - 0.22, x + 0.22]:
+		_kati(Vector3(0.04, 1.6, 1.5), Vector3(k, 0.8, -1.0), 0.0, 0.8)
+	_kati(Vector3(2 * x, 0.04, 0.95), Vector3(0, y + 0.02, -0.55), 0.0, 0.8)
 
 func _kutu(boyut: Vector3, yer: Vector3, m: Material) -> void:
 	var b := MeshInstance3D.new()

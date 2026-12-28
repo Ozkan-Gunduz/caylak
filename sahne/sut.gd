@@ -59,6 +59,7 @@ func _ready() -> void:
 	saha = Saha.new()
 	add_child(saha)
 	_top_kur()
+	saha.file.top = top
 	kam = Camera3D.new()
 	kam.keep_aspect = Camera3D.KEEP_WIDTH
 	kam.current = true
@@ -413,12 +414,11 @@ func _kurtardi() -> void:
 func _top_izle(dt: float) -> void:
 	yol += dt
 	var p := top.global_position
-	if not gol_oldu and hal == Hal.TOP_SERBEST and p.z < -TOP_R and p.z > -Saha.DERIN and absf(p.x) < Saha.YARI and p.y < Saha.YUK:
+	if not gol_oldu and hal == Hal.TOP_SERBEST and p.z < -TOP_R and p.z > -2.3 and absf(p.x) < Saha.YARI and p.y < Saha.YUK:
 		gol_oldu = true
 		gol += 1
 		_yaz("GOL", Color("ffcb1f"))
-		saha.file_salla(Vector3(p.x, p.y, -Saha.DERIN + 0.35), top.linear_velocity.length())
-		top.linear_damp = 3.0
+		top.linear_damp = 0.6
 		sarsinti = 0.25
 		Input.vibrate_handheld(60)
 		Engine.time_scale = 0.35
