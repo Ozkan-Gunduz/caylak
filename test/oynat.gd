@@ -33,6 +33,12 @@ func _basla() -> void:
 			await _bekle(4)
 		await _bekle(6)
 		await _kare("f_2")
+		sahne._dugme_mi((sahne.dugmeler["sekme_yuz"] as Rect2).get_center())
+		await _bekle(24)
+		for i in 10:
+			await _kare("y_%d" % i)
+			sahne._dugme_mi((sahne.dugmeler["ileri"] as Rect2).get_center())
+			await _bekle(5)
 		sahne._dugme_mi((sahne.dugmeler["tamam"] as Rect2).get_center())
 		await _bekle(10)
 		await _kare("f_3")

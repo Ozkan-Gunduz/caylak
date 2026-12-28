@@ -9,6 +9,12 @@ static var _klipler: Dictionary = {}
 ## forma -> [sırt numarası rengi, şort numarası rengi]
 const NUMARA_RENK := {ev = ["0d3a42", "ffcb1f"], arkadas = ["0d3a42", "ffcb1f"], rakip = ["0a1230", "2358c8"], kaleci = ["0b2a22", "f2f2ee"]}
 const NUMARA_BOY := 256
+const YUZ_SAYISI := 10
+static var _yuzler: Array = []
+static var _yuz_doku := {}
+var yuz_no := 0
+var _forma := "ev"
+var _bas: MeshInstance3D
 
 ## Baktığı yer (dünya). bakis 0 ise animasyonun kendi baş açısı kalır
 var bak_yeri := Vector3.ZERO
@@ -22,7 +28,7 @@ var iskelet: Skeleton3D
 var anim: AnimationPlayer
 var _model: Node3D
 
-func _init(forma := "ev", sac := 1, no := 9) -> void:
+func _init(forma := "ev", yuz_ := 0, no := 9) -> void:
 	_numara_kur(no)
 	_model = MODEL.instantiate()
 	add_child(_model)
@@ -33,30 +39,78 @@ func _init(forma := "ev", sac := 1, no := 9) -> void:
 		_klipler = JSON.parse_string(FileAccess.get_file_as_string("res://veri/denge.json")).klipler
 	for ad: String in _klipler:
 		anim.get_animation(ad).loop_mode = Animation.LOOP_LINEAR if _klipler[ad].dongu else Animation.LOOP_NONE
-	for i in 3:
-		(_model.find_child("sac%d" % i, true, false) as Node3D).visible = i == sac
+	# modelde on kafa var; takılı olan dışındakiler atılır
+	for i in YUZ_SAYISI:
+		var b := _model.find_child("yuz%d" % i, true, false)
+		b.get_parent().remove_child(b)
+		b.free()
+	if _yuzler.is_empty():
+		_yuzler = JSON.parse_string(FileAccess.get_file_as_string("res://veri/yuzler.json"))
+	yuz_no = yuz_
 	giydir(forma)
+	yuz(yuz_)
 
 static func klip(ad: String) -> Dictionary:
 	return _klipler[ad]
 
 func giydir(forma: String) -> void:
+	_forma = forma
 	var doku: Texture2D = load("res://varlik/forma_%s.png" % forma)
-	for m: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-		for i in m.mesh.get_surface_count():
-			if m.mesh.surface_get_material(i).resource_name == "kumas":
-				var k := ShaderMaterial.new()
-				k.shader = preload("res://kod/forma.gdshader")
-				k.set_shader_parameter("doku", doku)
-				k.set_shader_parameter("kabartma", preload("res://varlik/oyuncu_normal.png"))
-				k.set_shader_parameter("numara", _tuval.get_texture())
-				k.set_shader_parameter("numara_renk", Color(NUMARA_RENK[forma][0]))
-				k.set_shader_parameter("sort_renk", Color(NUMARA_RENK[forma][1]))
-				m.set_surface_override_material(i, k)
-				continue
-			var y := m.mesh.surface_get_material(i).duplicate() as BaseMaterial3D
-			y.albedo_texture = doku
+	var m: MeshInstance3D = _model.find_child("govde", true, false)
+	for i in m.mesh.get_surface_count():
+		var asil := m.mesh.surface_get_material(i)
+		if asil.resource_name == "kumas":
+			var k := ShaderMaterial.new()
+			k.shader = preload("res://kod/forma.gdshader")
+			k.set_shader_parameter("doku", doku)
+			k.set_shader_parameter("kabartma", preload("res://varlik/oyuncu_normal.png"))
+			k.set_shader_parameter("numara", _tuval.get_texture())
+			k.set_shader_parameter("numara_renk", Color(NUMARA_RENK[forma][0]))
+			k.set_shader_parameter("sort_renk", Color(NUMARA_RENK[forma][1]))
+			m.set_surface_override_material(i, k)
+		else:
+			var y := asil.duplicate() as BaseMaterial3D
+			if asil.resource_name == "krampon":
+				y.albedo_texture = doku
 			m.set_surface_override_material(i, y)
+
+## Kafayı değiştirir: biçim, saç, sakal, göz; kol ve bacak teni de ona uyar
+func yuz(i: int) -> void:
+	yuz_no = posmod(i, YUZ_SAYISI)
+	if _bas:
+		_bas.free()
+	var g := MODEL.instantiate()
+	_bas = g.find_child("yuz%d" % yuz_no, true, false)
+	_bas.get_parent().remove_child(_bas)
+	_bas.owner = null
+	iskelet.add_child(_bas)
+	_bas.skeleton = NodePath("..")
+	g.free()
+	if not _yuz_doku.has(yuz_no):
+		var r := Image.new()
+		r.load_jpg_from_buffer(FileAccess.get_file_as_bytes("res://varlik/yuz_%d.bin" % yuz_no))
+		r.generate_mipmaps()
+		_yuz_doku[yuz_no] = ImageTexture.create_from_image(r)
+	for s in _bas.mesh.get_surface_count():
+		var y := _bas.mesh.surface_get_material(s).duplicate() as BaseMaterial3D
+		y.albedo_texture = _yuz_doku[yuz_no]
+		y.texture_repeat = true
+		if y.resource_name != "goz":
+			y.metallic_specular = 0.35
+		_bas.set_surface_override_material(s, y)
+	var ten := Color(_yuzler[yuz_no].ten)
+	var m: MeshInstance3D = _model.find_child("govde", true, false)
+	for s in m.mesh.get_surface_count():
+		var y := m.get_surface_override_material(s) as BaseMaterial3D
+		if y == null:
+			continue
+		match m.mesh.surface_get_material(s).resource_name:
+			"ten":
+				y.albedo_color = ten
+			"kol":
+				y.albedo_color = Color("12996b") if _forma == "kaleci" else ten
+			"el":
+				y.albedo_color = Color("ecece6") if _forma == "kaleci" else ten
 
 ## Numara küçük bir tuvale yazılır, forma shader'ı oradan okur. 1..99
 func _numara_kur(no: int) -> void:

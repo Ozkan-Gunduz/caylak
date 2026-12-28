@@ -59,7 +59,7 @@ Topun uçuşu ve kalecinin kararı fizik motoruna bağlı değil, `kurallar.gd` 
 - `referans/index.html`: çalışan web sürümünün tamamı, tarayıcıda açılır. Davranışta tereddüt varsa doğru cevap budur. Godot bu klasörü okumaz.
 - `veri/denge.json`: klip bilgileri (süre, topa değme anı, el yeri), yetenekler, ligler, hafta ve puan sayıları.
 - `veri/metinler.json`: pozisyon, dril, olay metinleri.
-- `varlik/oyuncu.glb`: tek gövde, 16 kemik, 21 hareket, 3 saç (`sac0..2`), yüzeyler: ten, kumas, krampon, sac, goz. Forma değiştirmek için `forma_*.png` ile doku değişir. Kaleci klipleri +x yönüne uçar, ters yön için aynala.
+- `varlik/oyuncu.glb`: tek gövde, 16 kemik, 21 hareket, 10 kafa (`yuz0..9`, dokuları `yuz_N.bin` = JPEG), gövde yüzeyleri: ten, kol, el, kumas, krampon. Forma değiştirmek için `forma_*.png` ile doku değişir. Kaleci klipleri +x yönüne uçar, ters yön için aynala.
 
 ## Bilinen eksikler
-Herkesin yüzü aynı. Tribün basit. Ses yok. 
+Tribün basit. Ses yok. 

@@ -69,6 +69,8 @@ var atis := 0
 var gol := 0
 var direk := 0
 var no := 18                    # forma numarası, user://ayar.json içinde saklanır
+var yuz_no := 0
+var yuz_sekme := false
 var no_yazi := ""
 var dugmeler: Dictionary = {}    # ad -> Rect2, her çizimde yenilenir
 
@@ -84,11 +86,15 @@ func _ready() -> void:
 	kam.keep_aspect = Camera3D.KEEP_WIDTH
 	kam.current = true
 	add_child(kam)
-	oyuncu = Oyuncu.new("ev", 1, no)
-	kaleci = Oyuncu.new("kaleci", 0, 1)
-	savunmaci = Oyuncu.new("rakip", 2, 4)
-	savunmaci2 = Oyuncu.new("rakip", 0, 3)
-	arkadas = Oyuncu.new("arkadas", 2, 7)
+	# öbürlerine senden farklı, birbirinden de farklı yüzler
+	var y := range(Oyuncu.YUZ_SAYISI)
+	y.erase(yuz_no)
+	y.shuffle()
+	oyuncu = Oyuncu.new("ev", yuz_no, no)
+	kaleci = Oyuncu.new("kaleci", y[0], 1)
+	savunmaci = Oyuncu.new("rakip", y[1], 4)
+	savunmaci2 = Oyuncu.new("rakip", y[2], 3)
+	arkadas = Oyuncu.new("arkadas", y[3], 7)
 	rakipler = [savunmaci, savunmaci2]
 	sutor = oyuncu
 	for o: Oyuncu in [oyuncu, kaleci, savunmaci, savunmaci2, arkadas]:
@@ -260,11 +266,19 @@ func _dugme_mi(p: Vector2) -> bool:
 				hal = Hal.FORMA
 				no_yazi = ""
 				t = 0.0
+				yuz_sekme = false
 				_forma_kamera()
 			"tamam":
 				_ayar_yaz()
 				hal = Hal.BEKLE
 				yeni()
+			"sekme_no", "sekme_yuz":
+				yuz_sekme = ad == "sekme_yuz"
+				_forma_kamera()
+			"geri", "ileri":
+				yuz_no = posmod(yuz_no + (1 if ad == "ileri" else -1), Oyuncu.YUZ_SAYISI)
+				oyuncu.yuz(yuz_no)
+				_yuz_cakisma()
 			"sil":
 				no_yazi = no_yazi.left(-1)
 			_:
@@ -276,26 +290,48 @@ func _dugme_mi(p: Vector2) -> bool:
 		return true
 	return hal == Hal.FORMA
 
+## Senin seçtiğin yüz başka birinde varsa ona boştaki bir yüz ver
+func _yuz_cakisma() -> void:
+	var dolu := [yuz_no]
+	var hepsi: Array[Oyuncu] = [kaleci, savunmaci, savunmaci2, arkadas]
+	for o in hepsi:
+		dolu.append(o.yuz_no)
+	for o in hepsi:
+		if o.yuz_no == yuz_no:
+			for i in Oyuncu.YUZ_SAYISI:
+				if not i in dolu:
+					o.yuz(i)
+					return
+
+## Numara sekmesinde sırt, yüz sekmesinde yüz görünür; arkada hep stat vardır
 func _forma_kamera() -> void:
 	yazi = ""
 	oyuncu.surdur()
-	oyuncu.oynat("dur", 0.3)
-	var arka := -oyuncu.global_basis.z
+	oyuncu.oynat("capraz" if yuz_sekme else "dur", 0.3)
+	oyuncu.hemen()
+	oyuncu.rotation.y = (0.22 if yuz_sekme else PI)
 	var o := oyuncu.position + Vector3(0, 1.12, 0)
-	kam.position = o + arka * 3.0 + oyuncu.global_basis.x * 0.5 + Vector3(0, 0.15, 0)
-	kam.look_at(o + Vector3(0, -0.42, 0))
-	kam.fov = 26.0
+	if yuz_sekme:
+		o.y = 1.62
+		kam.position = o + Vector3(0.0, 0.04, 1.75)
+		kam.look_at(o + Vector3(0, -0.145, 0))
+		kam.fov = 22.0
+	else:
+		kam.position = o + Vector3(-0.5, 0.15, 3.0)
+		kam.look_at(o + Vector3(0, -0.42, 0))
+		kam.fov = 26.0
 
 func _ayar_oku() -> void:
 	if FileAccess.file_exists("user://ayar.json"):
 		var a: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://ayar.json"))
 		if a is Dictionary:
 			no = clampi(int(a.get("no", 18)), 1, 99)
+			yuz_no = clampi(int(a.get("yuz", 0)), 0, Oyuncu.YUZ_SAYISI - 1)
 
 func _ayar_yaz() -> void:
 	var f := FileAccess.open("user://ayar.json", FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({no = no}))
+		f.store_string(JSON.stringify({no = no, yuz = yuz_no}))
 
 func _bas() -> void:
 	match hal:
@@ -837,15 +873,24 @@ func _dugme(ad: String, k: Rect2, s: String, zemin: Color, renk: Color, boy: int
 	arayuz.draw_string(yaziF, Vector2(k.position.x, k.get_center().y + boy * 0.34), s, HORIZONTAL_ALIGNMENT_CENTER, k.size.x, boy, renk)
 
 func _forma_dugmesi() -> void:
-	_dugme("forma", Rect2(14, 100, 132, 46), "Forma no  %d" % no, Color("0b1534e6"), Color("ffcb1f"), 24)
+	_dugme("forma", Rect2(14, 100, 132, 46), "Oyuncun  %d" % no, Color("0b1534e6"), Color("ffcb1f"), 24)
 
 ## Numara ekranı: oyuncunun sırtı üstte, tuşlar altta. Her dokunuş formaya anında işler
 func _forma_ciz(g: Vector2) -> void:
-	_metin(Vector2(0, 84), "Forma numaran", 42, Color.WHITE, g.x)
+	var yari := (g.x - 44.0) / 2.0
+	_dugme("sekme_no", Rect2(18, 52, yari, 46), "Numara", Color("ffcb1f") if not yuz_sekme else Color("0b1534e6"), Color("0a1024") if not yuz_sekme else Color.WHITE, 28)
+	_dugme("sekme_yuz", Rect2(26 + yari, 52, yari, 46), "Yüz", Color("ffcb1f") if yuz_sekme else Color("0b1534e6"), Color("0a1024") if yuz_sekme else Color.WHITE, 28)
 	var en := minf(112.0, (g.x - 56.0) / 3.0)
 	var boy := 54.0
 	var x0 := (g.x - en * 3.0 - 16.0) / 2.0
 	var y0 := g.y - boy * 5.0 - 32.0 - 36.0
+	if yuz_sekme:
+		var a := y0 + 3.0 * (boy + 8.0)
+		_dugme("geri", Rect2(x0, a, en, boy), "Önceki", Color("0b1534f2"), Color.WHITE, 26)
+		_dugme("ileri", Rect2(x0 + 2.0 * (en + 8.0), a, en, boy), "Sonraki", Color("0b1534f2"), Color.WHITE, 26)
+		_metin(Vector2(0, a + 38.0), "%d / %d" % [yuz_no + 1, Oyuncu.YUZ_SAYISI], 30, Color.WHITE, g.x)
+		_dugme("tamam", Rect2(x0, a + boy + 8.0, en * 3.0 + 16.0, boy), "Bu yüzle oyna", Color("ffcb1f"), Color("0a1024"), 30)
+		return
 	var tus := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "sil", "0"]
 	for i in tus.size():
 		var k := Rect2(x0 + (i % 3) * (en + 8.0), y0 + (i / 3) * (boy + 8.0), en, boy)
