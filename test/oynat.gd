@@ -150,6 +150,10 @@ func _donen_resmi() -> void:
 					sahne._birak()
 				if bek in [128, 140, 150, 165]:
 					await _kare("r%02d_d%03d" % [deneme, bek])
+		if sahne.dokum.ben == once:
+			for f in DirAccess.get_files_at(ProjectSettings.globalize_path(klasor)):
+				if f.begins_with("r"):
+					DirAccess.remove_absolute(ProjectSettings.globalize_path(klasor) + "/" + f)
 		if sahne.dokum.ben > once:
 			await _bekle(20)
 			await _kare("r%02d_e" % deneme)

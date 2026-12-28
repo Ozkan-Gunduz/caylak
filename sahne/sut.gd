@@ -482,7 +482,7 @@ func _physics_process(dt: float) -> void:
 			return
 		if sutor == oyuncu and _savunmaci_kesti(p):
 			_yaz("SAVUNMAYA ÇARPTI", Color.WHITE)
-			_serbest(Vector3(v.x * 0.2 + randf_range(-4, 4), randf_range(1, 4), absf(v.z) * 0.3))
+			_serbest(_sahaya_donus(randf_range(4.0, 8.0), randf_range(1.0, 3.5)))
 			_donen_basla()
 			return
 		top.global_position = p
@@ -511,10 +511,17 @@ func _kurtardi() -> void:
 			# yana, kornere çeldi
 			_serbest(Vector3(signf(top.global_position.x) * randf_range(6, 9), randf_range(1.5, 3), -randf_range(1.0, 2.2)))
 		else:
-			_serbest(Vector3(float(kurtaris.yon) * randf_range(1.5, 5), randf_range(1.5, 4), randf_range(3.5, 7.5)))
+			_serbest(_sahaya_donus(randf_range(6.0, 11.0), randf_range(1.5, 4.0)))
 			_donen_basla()
 
 # ---------------------------------------------------------------- dönen top
+
+## Kaleciden ya da savunmadan dönen topun hızı: kabaca şutun geldiği yöne, geniş bir yelpazeyle
+func _sahaya_donus(h: float, yukari: float) -> Vector3:
+	var p := top.global_position
+	var a := atan2(oyuncu.position.x - p.x, maxf(4.0, oyuncu.position.z - p.z)) + randfn(0.0, 0.5)
+	a = clampf(a, -1.25, 1.25)
+	return Vector3(sin(a) * h, yukari, cos(a) * h)
 
 ## Atak kapanmaz: herkes topa koşar, ilk yetişen oynar. Üçüncü dönüşte yalnız savunma koşar
 func _donen_basla() -> void:
@@ -523,9 +530,9 @@ func _donen_basla() -> void:
 	hal = Hal.DONEN
 	direk_t = -1.0
 	kapan.clear()
-	gecikme = {oyuncu: 0.0 if donen < 3 else 99.0, arkadas: randf_range(0.1, 0.4) if donen < 3 else 99.0}
+	gecikme = {oyuncu: 0.0 if donen < 3 else 99.0, arkadas: randf_range(0.2, 0.6) if donen < 3 else 99.0}
 	for o in rakipler:
-		gecikme[o] = randf_range(0.02, 0.3) - kaleci_gucu * 0.1
+		gecikme[o] = randf_range(0.35, 0.85) - kaleci_gucu * 0.35
 	if kam_gecis:
 		kam_gecis.kill()
 
