@@ -19,12 +19,78 @@ func _basla() -> void:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(klasor))
 		for i in 4:
 			await _vurus(i, true)
+		await _direge(true, 3.70, 1.1, 0)
+		await _aut()
+		sahne.yeni()
+		await _bekle(6)
+		sahne._dugme_mi((sahne.dugmeler["forma"] as Rect2).get_center())
+		await _bekle(20)
+		await _kare("f_1")
+		for s: String in ["7", "4"]:
+			sahne._dugme_mi((sahne.dugmeler[s] as Rect2).get_center())
+			await _bekle(4)
+		await _bekle(6)
+		await _kare("f_2")
+		sahne._dugme_mi((sahne.dugmeler["tamam"] as Rect2).get_center())
+		await _bekle(10)
+		await _kare("f_3")
 	else:
 		var n := int(a[0]) if a.size() > 0 else 100
 		for i in n:
 			await _vurus(i, false)
+		await _direkler()
 		print("SONUÇ: ", sahne.atis, " şut, ", sahne.gol, " gol  ", dokum)
 	quit(0)
+
+## Topu doğrudan direğe yollar; çarpmadan sonra hızlanıyor mu, havalanıyor mu bakar
+func _direge(resim: bool, x: float, y: float, i: int) -> Array:
+	sahne.yeni()
+	await _bekle(4)
+	sahne.top_yeri = Vector3(0.5, 0.11, 14)
+	sahne._kamera_kur()
+	await _bekle(4)
+	sahne.birakilan = 0.8
+	sahne.kal = 2
+	sahne.hal = sahne.Hal.HEDEF
+	sahne.parmak = Vector2.ZERO
+	sahne._vur()
+	sahne.hedef = Vector3(x, y, 0)
+	sahne.uzunluk = Vector2(x - 0.5, 14).length()
+	sahne.kaleci.position.z = 60
+	var once: int = sahne.direk
+	var ilk := 0.0
+	var son := 0.0
+	var tepe := 0.0
+	for g in 170:
+		await process_frame
+		if sahne.direk == once:
+			ilk = maxf(ilk, sahne.hiz)
+		else:
+			son = maxf(son, sahne.top.linear_velocity.length())
+			tepe = maxf(tepe, sahne.top.global_position.y)
+			if resim and g % 10 == 0:
+				await _kare("d%d_%03d" % [i, g])
+	sahne.kaleci.position.z = 0.69
+	return [sahne.direk - once, snappedf(ilk, 0.1), snappedf(son, 0.1), snappedf(tepe, 0.01), sahne.yazi]
+
+func _direkler() -> void:
+	for h: Array in [[3.70, 0.3], [3.72, 1.1], [3.76, 1.9], [-3.70, 0.8], [1.0, 2.50], [-2.0, 2.46], [3.68, 2.44]]:
+		var r := await _direge(false, h[0], h[1], 0)
+		print("DİREK ", h, " çarpma ", r[0], " önce ", r[1], " sonra ", r[2], " m/sn, tepe ", r[3], " m, ", r[4])
+
+func _aut() -> void:
+	sahne.yeni()
+	await _bekle(6)
+	sahne.kal = 2
+	sahne.birakilan = 0.8
+	sahne.hal = sahne.Hal.HEDEF
+	sahne._vur()
+	sahne.hedef = Vector3(6.5, 2.0, 0)
+	sahne.savunmaci.position.z = 60
+	for g in 260:
+		await process_frame
+		if g in [60, 130, 200, 259]:
+			await _kare("a_%03d" % g)
 
 func _bekle(n: int) -> void:
 	for i in n:

@@ -3,7 +3,7 @@ extends Node3D
 ## Akış: BEKLE -> GUC (basılı tut, yeşilde bırak) -> HEDEF (sürükle, halka daralınca bırak) -> VURUS -> UCUS -> TOP_SERBEST -> SONUC
 ## Bütün denge kod/kurallar.gd içinde. Burada sayı uydurma, oradan çağır.
 
-enum Hal { BEKLE, GUC, HEDEF, VURUS, UCUS, TOP_SERBEST, SONUC }
+enum Hal { BEKLE, GUC, HEDEF, VURUS, UCUS, TOP_SERBEST, SONUC, FORMA }
 
 const B := Kurallar.BIRIM
 const TOP_R := 0.11
@@ -47,9 +47,14 @@ var sarsinti := 0.0
 var gol_oldu := false
 var atis := 0
 var gol := 0
+var direk := 0
+var no := 18                    # forma numarası, user://ayar.json içinde saklanır
+var no_yazi := ""
+var dugmeler: Dictionary = {}    # ad -> Rect2, her çizimde yenilenir
 
 func _ready() -> void:
 	randomize()
+	_ayar_oku()
 	yaziF = _kalin_font()
 	saha = Saha.new()
 	add_child(saha)
@@ -58,9 +63,9 @@ func _ready() -> void:
 	kam.keep_aspect = Camera3D.KEEP_WIDTH
 	kam.current = true
 	add_child(kam)
-	oyuncu = Oyuncu.new("ev", 1)
-	kaleci = Oyuncu.new("kaleci", 0)
-	savunmaci = Oyuncu.new("rakip", 2)
+	oyuncu = Oyuncu.new("ev", 1, no)
+	kaleci = Oyuncu.new("kaleci", 0, 1)
+	savunmaci = Oyuncu.new("rakip", 2, 4)
 	for o: Oyuncu in [oyuncu, kaleci, savunmaci]:
 		add_child(o)
 	var k := CanvasLayer.new()
@@ -86,8 +91,8 @@ func _top_kur() -> void:
 	top.linear_damp = 0.15
 	top.angular_damp = 0.6
 	var f := PhysicsMaterial.new()
-	f.bounce = 0.6
-	f.friction = 0.6
+	f.bounce = 0.0
+	f.friction = 0.5
 	top.physics_material_override = f
 	var c := CollisionShape3D.new()
 	var s := SphereShape3D.new()
@@ -103,7 +108,20 @@ func _top_kur() -> void:
 	k.material = y
 	m.mesh = k
 	top.add_child(m)
+	top.contact_monitor = true
+	top.max_contacts_reported = 4
+	top.body_entered.connect(_top_degdi)
 	add_child(top)
+
+func _top_degdi(cisim: Node) -> void:
+	if hal != Hal.TOP_SERBEST or gol_oldu:
+		return
+	if cisim.is_in_group("direk"):
+		direk += 1
+		sarsinti = maxf(sarsinti, 0.12)
+		Input.vibrate_handheld(35)
+		if yazi == "":
+			_yaz("DİREK", Color.WHITE)
 
 ## Yeni pozisyon. Web sürümündeki "hucum" aralığı: x 9..31, y 21..32 oyun birimi
 func yeni() -> void:
@@ -125,6 +143,9 @@ func yeni() -> void:
 	hedef = Vector3.ZERO
 	_oyuncu_yerlestir(Vector3(0, 0, 0))
 	oyuncu.poz("sut", _temas() - 0.8)
+	oyuncu.bakis = 0.0
+	kaleci.bakis = 0.0
+	savunmaci.bakis = 0.9
 	kaleci.aynala(false)
 	kaleci.position = Vector3(clampf(top_yeri.x * 0.26, -1.9 * B, 1.9 * B), 0, KALECI_Z)
 	kaleci.surdur()
@@ -165,10 +186,59 @@ func _unhandled_input(e: InputEvent) -> void:
 		parmak = e.position
 	elif e is InputEventScreenTouch:
 		parmak = e.position
+		if e.pressed and _dugme_mi(e.position):
+			return
 		if e.pressed:
 			_bas()
 		else:
 			_birak()
+
+## Çizilen düğmelerden birine mi dokunuldu
+func _dugme_mi(p: Vector2) -> bool:
+	for ad: String in dugmeler:
+		if not (dugmeler[ad] as Rect2).has_point(p):
+			continue
+		match ad:
+			"forma":
+				hal = Hal.FORMA
+				no_yazi = ""
+				t = 0.0
+				_forma_kamera()
+			"tamam":
+				_ayar_yaz()
+				hal = Hal.BEKLE
+				yeni()
+			"sil":
+				no_yazi = no_yazi.left(-1)
+			_:
+				var y := no_yazi + ad if no_yazi.length() < 2 else ad
+				if y != "0":
+					no_yazi = y
+					no = int(y)
+					oyuncu.numara(no)
+		return true
+	return hal == Hal.FORMA
+
+func _forma_kamera() -> void:
+	yazi = ""
+	oyuncu.surdur()
+	oyuncu.oynat("dur", 0.3)
+	var arka := -oyuncu.global_basis.z
+	var o := oyuncu.position + Vector3(0, 1.12, 0)
+	kam.position = o + arka * 3.0 + oyuncu.global_basis.x * 0.5 + Vector3(0, 0.15, 0)
+	kam.look_at(o + Vector3(0, -0.42, 0))
+	kam.fov = 26.0
+
+func _ayar_oku() -> void:
+	if FileAccess.file_exists("user://ayar.json"):
+		var a: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://ayar.json"))
+		if a is Dictionary:
+			no = clampi(int(a.get("no", 18)), 1, 99)
+
+func _ayar_yaz() -> void:
+	var f := FileAccess.open("user://ayar.json", FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({no = no}))
 
 func _bas() -> void:
 	match hal:
@@ -298,11 +368,12 @@ func _serbest(v: Vector3) -> void:
 	hal = Hal.TOP_SERBEST
 	top.freeze = false
 	top.linear_velocity = v
-	top.angular_velocity = Vector3(-v.z, 0, v.x) * 3.0
+	# az dönme: çok olunca top direğe sürtünüp havalanıyordu
+	top.angular_velocity = Vector3(v.z, 0, -v.x) * 1.2
 	yol = 0.0
 
 func _physics_process(dt: float) -> void:
-	if hal <= Hal.VURUS:
+	if hal <= Hal.VURUS or hal == Hal.FORMA:
 		# donmuş cisim bir önceki hareketini bitirebiliyor; vuruşa kadar yerinde tut
 		top.global_transform = Transform3D(top.global_basis, top_yeri)
 	elif hal == Hal.UCUS:
@@ -357,6 +428,7 @@ func _top_izle(dt: float) -> void:
 		_bitir()
 	elif hal == Hal.TOP_SERBEST and yol > 2.2:
 		if yazi == "":
+			oyuncu.oynat("uzgun", 0.45)
 			_yaz("AUT", Color.WHITE)
 		_bitir()
 
@@ -364,8 +436,22 @@ func _bitir() -> void:
 	hal = Hal.SONUC
 	t = 0.0
 
+## Vuruştan sonra oyuncu donup kalmaz: hareket bitince doğrulur, gözü topta
+func _tepkiler() -> void:
+	for o: Oyuncu in [oyuncu, kaleci, savunmaci]:
+		o.bak_yeri = top.global_position
+	if hal < Hal.UCUS or hal == Hal.FORMA:
+		return
+	if ucus_t > 0.25:
+		oyuncu.bakis = 0.9
+	if ucus_t > 0.62 and oyuncu.anim.current_animation in ["sut", ""]:
+		oyuncu.oynat("dur", 0.5)
+	if kurtaris.is_empty():
+		kaleci.bakis = 0.9
+
 func _process(dt: float) -> void:
 	t += dt
+	_tepkiler()
 	match hal:
 		Hal.GUC:
 			bar += dt / (1.08 - 0.2 * kaleci_gucu)
@@ -395,7 +481,7 @@ func _process(dt: float) -> void:
 			_kaleci_isle()
 			if not kurtaris.is_empty() and kurtaris.get("yakalar", false):
 				top.global_position = top.global_position.lerp(kaleci.eller() + Vector3(0, 0, 0.1), 1.0 - exp(-dt * 14.0))
-	if hal != Hal.HEDEF and hal != Hal.BEKLE and hal != Hal.GUC and oyuncu.anim.speed_scale == 0.0:
+	if hal != Hal.FORMA and hal != Hal.HEDEF and hal != Hal.BEKLE and hal != Hal.GUC and oyuncu.anim.speed_scale == 0.0:
 		oyuncu.surdur()
 	sarsinti = maxf(0.0, sarsinti - dt * 0.5)
 	kam.h_offset = randf_range(-1, 1) * sarsinti * 0.25
@@ -413,11 +499,17 @@ func _yaz(s: String, r: Color) -> void:
 
 func _ciz() -> void:
 	var g := arayuz.size
+	dugmeler.clear()
+	if hal == Hal.FORMA:
+		_forma_ciz(g)
+		return
 	_metin(Vector2(0, 74), "%d şut, %d gol" % [atis, gol], 24, Color("c9d3ee"), g.x)
 	if yazi != "":
 		_metin(Vector2(0, 122), yazi, 46, yazi_renk, g.x)
 	if hal == Hal.BEKLE or hal == Hal.GUC:
 		_bar_ciz()
+		if hal == Hal.BEKLE:
+			_forma_dugmesi()
 		_metin(Vector2(0, g.y - 70), "Basılı tut, yeşilde bırak", 26, Color.WHITE, g.x)
 	elif hal == Hal.HEDEF:
 		_metin(Vector2(0, g.y - 70), "Halka daralınca bırak" if basili else "Kaleye dokun, hedefi seç", 26, Color.WHITE, g.x)
@@ -429,6 +521,28 @@ func _ciz() -> void:
 func _metin(p: Vector2, s: String, b: int, r: Color, en: float) -> void:
 	arayuz.draw_string_outline(yaziF, p, s, HORIZONTAL_ALIGNMENT_CENTER, en, b, 6, Color("070d20"))
 	arayuz.draw_string(yaziF, p, s, HORIZONTAL_ALIGNMENT_CENTER, en, b, r)
+
+func _dugme(ad: String, k: Rect2, s: String, zemin: Color, renk: Color, boy: int) -> void:
+	dugmeler[ad] = k
+	var e := 9.0
+	arayuz.draw_colored_polygon(PackedVector2Array([k.position + Vector2(e, 0), Vector2(k.end.x, k.position.y), k.end - Vector2(e, 0), Vector2(k.position.x, k.end.y)]), zemin)
+	arayuz.draw_string(yaziF, Vector2(k.position.x, k.get_center().y + boy * 0.34), s, HORIZONTAL_ALIGNMENT_CENTER, k.size.x, boy, renk)
+
+func _forma_dugmesi() -> void:
+	_dugme("forma", Rect2(14, 100, 132, 46), "Forma no  %d" % no, Color("0b1534e6"), Color("ffcb1f"), 24)
+
+## Numara ekranı: oyuncunun sırtı üstte, tuşlar altta. Her dokunuş formaya anında işler
+func _forma_ciz(g: Vector2) -> void:
+	_metin(Vector2(0, 84), "Forma numaran", 42, Color.WHITE, g.x)
+	var en := minf(112.0, (g.x - 56.0) / 3.0)
+	var boy := 54.0
+	var x0 := (g.x - en * 3.0 - 16.0) / 2.0
+	var y0 := g.y - boy * 5.0 - 32.0 - 36.0
+	var tus := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "sil", "0"]
+	for i in tus.size():
+		var k := Rect2(x0 + (i % 3) * (en + 8.0), y0 + (i / 3) * (boy + 8.0), en, boy)
+		_dugme(tus[i], k, "Sil" if tus[i] == "sil" else tus[i], Color("0b1534f2"), Color.WHITE, 26 if tus[i] == "sil" else 34)
+	_dugme("tamam", Rect2(x0, y0 + 4.0 * (boy + 8.0), en * 3.0 + 16.0, boy), "%d numarayı giy" % no, Color("ffcb1f"), Color("0a1024"), 30)
 
 func _bar_ciz() -> void:
 	var a := kam.unproject_position(top_yeri)

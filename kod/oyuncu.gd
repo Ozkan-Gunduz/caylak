@@ -6,11 +6,22 @@ extends Node3D
 const MODEL := preload("res://varlik/oyuncu.glb")
 static var _klipler: Dictionary = {}
 
+## forma -> [sırt numarası rengi, şort numarası rengi]
+const NUMARA_RENK := {ev = ["0d3a42", "ffcb1f"], arkadas = ["0d3a42", "ffcb1f"], rakip = ["0a1230", "2358c8"], kaleci = ["0b2a22", "f2f2ee"]}
+const NUMARA_BOY := 256
+
+## Baktığı yer (dünya). bakis 0 ise animasyonun kendi baş açısı kalır
+var bak_yeri := Vector3.ZERO
+var bakis := 0.0
+var _bakis_simdi := 0.0
+var _yazi: Label
+var _tuval: SubViewport
 var iskelet: Skeleton3D
 var anim: AnimationPlayer
 var _model: Node3D
 
-func _init(forma := "ev", sac := 1) -> void:
+func _init(forma := "ev", sac := 1, no := 9) -> void:
+	_numara_kur(no)
 	_model = MODEL.instantiate()
 	add_child(_model)
 	iskelet = _model.find_children("*", "Skeleton3D", true, false)[0]
@@ -31,9 +42,42 @@ func giydir(forma: String) -> void:
 	var doku: Texture2D = load("res://varlik/forma_%s.png" % forma)
 	for m: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
+			if m.mesh.surface_get_material(i).resource_name == "kumas":
+				var k := ShaderMaterial.new()
+				k.shader = preload("res://kod/forma.gdshader")
+				k.set_shader_parameter("doku", doku)
+				k.set_shader_parameter("kabartma", preload("res://varlik/oyuncu_normal.png"))
+				k.set_shader_parameter("numara", _tuval.get_texture())
+				k.set_shader_parameter("numara_renk", Color(NUMARA_RENK[forma][0]))
+				k.set_shader_parameter("sort_renk", Color(NUMARA_RENK[forma][1]))
+				m.set_surface_override_material(i, k)
+				continue
 			var y := m.mesh.surface_get_material(i).duplicate() as BaseMaterial3D
 			y.albedo_texture = doku
 			m.set_surface_override_material(i, y)
+
+## Numara küçük bir tuvale yazılır, forma shader'ı oradan okur. 1..99
+func _numara_kur(no: int) -> void:
+	_tuval = SubViewport.new()
+	_tuval.size = Vector2i(NUMARA_BOY, NUMARA_BOY)
+	_tuval.transparent_bg = true
+	_tuval.disable_3d = true
+	_yazi = Label.new()
+	_yazi.size = Vector2(NUMARA_BOY, NUMARA_BOY)
+	_yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_yazi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var f := FontVariation.new()
+	f.base_font = load("res://varlik/baslik.ttf")
+	f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 900}
+	_yazi.add_theme_font_override("font", f)
+	_yazi.add_theme_font_size_override("font_size", 236)
+	_tuval.add_child(_yazi)
+	add_child(_tuval)
+	numara(no)
+
+func numara(no: int) -> void:
+	_yazi.text = str(no) if no > 0 else ""
+	_tuval.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func oynat(ad: String, gecis := 0.22, bastan := 0.0) -> void:
 	anim.play(ad, gecis)
@@ -42,6 +86,23 @@ func oynat(ad: String, gecis := 0.22, bastan := 0.0) -> void:
 
 func _process(dt: float) -> void:
 	anim.advance(dt)
+	_bakis_simdi = move_toward(_bakis_simdi, bakis, dt * 3.0)
+	if _bakis_simdi > 0.001:
+		_basi_cevir(_bakis_simdi)
+
+## Başı gövdenin izin verdiği kadar bak_yeri'ne döndürür (yana 70, yukarı aşağı 25 derece)
+func _basi_cevir(w: float) -> void:
+	var kafa := iskelet.find_bone("kafa")
+	var govde := iskelet.get_bone_global_pose(iskelet.find_bone("gogus"))
+	var h := iskelet.global_transform.affine_inverse() * bak_yeri - iskelet.get_bone_global_pose(kafa).origin
+	if h.length() < 0.2:
+		return
+	var on := govde.basis.z
+	var g := atan2(on.x, on.z)
+	var y := g + clampf(wrapf(atan2(h.x, h.z) - g, -PI, PI), -1.2, 1.2)
+	var e := clampf(-atan2(h.y, Vector2(h.x, h.z).length()), -0.45, 0.42)
+	var istenen := govde.basis.get_rotation_quaternion().inverse() * Quaternion.from_euler(Vector3(e, y, 0))
+	iskelet.set_bone_pose_rotation(kafa, iskelet.get_bone_pose_rotation(kafa).slerp(istenen, w))
 
 ## Klibi t anında dondurur (güç doldururken koşu başı pozu gibi)
 func poz(ad: String, t: float) -> void:

@@ -53,7 +53,7 @@ func _cim() -> void:
 	m.mesh = p
 	m.position.z = 45.0
 	add_child(m)
-	_kati(Vector3(120, 1, 130), Vector3(0, -0.5, 45), 0.55, 0.8)
+	_kati(Vector3(120, 1, 130), Vector3(0, -0.5, 45), 0.5, 0.7)
 
 func _kati(boyut: Vector3, yer: Vector3, sekme: float, surtunme: float) -> void:
 	var g := StaticBody3D.new()
@@ -72,8 +72,11 @@ func _kati(boyut: Vector3, yer: Vector3, sekme: float, surtunme: float) -> void:
 func _cubuk(a: Vector3, b: Vector3) -> void:
 	var g := StaticBody3D.new()
 	var f := PhysicsMaterial.new()
-	f.bounce = 0.7
+	# topun kendi sekmesi 0; motor iki cismin sekmesini toplar
+	f.bounce = 0.5
+	f.friction = 0.05
 	g.physics_material_override = f
+	g.add_to_group("direk")
 	var cm := CylinderMesh.new()
 	cm.top_radius = DIREK
 	cm.bottom_radius = DIREK
