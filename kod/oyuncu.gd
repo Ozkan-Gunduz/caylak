@@ -222,6 +222,11 @@ func _topu_tut(dt: float) -> void:
 	var u := smoothstep(0.10, 0.62, _tut_t)
 	var g := _gogus()
 	var y := g * _tut_yer.lerp(Vector3(0, 0.02, 0.27), u)
+	# kolun yetişemeyeceği kadar uzaktaysa top ele gelir
+	var om := iskelet.global_transform * ((iskelet.get_bone_global_pose(iskelet.find_bone("kolL")).origin + iskelet.get_bone_global_pose(iskelet.find_bone("kolR")).origin) * 0.5)
+	var f := y - om
+	if f.length() > 0.54:
+		y = om + f.normalized() * 0.54
 	y.y = maxf(y.y, 0.115)
 	_tutulan.global_position = y
 	el_yeri = y
@@ -250,6 +255,12 @@ func _kol(yan: float, omuz: String, dirsek: String, bilek: String) -> void:
 	var e := gogus.x - bak * gogus.x.dot(bak)
 	e = e.normalized() if e.length() > 0.05 else gogus.x
 	var avuc := top_ + e * yan * 0.118
+	# yerdeki topta alttaki el zemine girmez, topun altına kayar
+	var dun := iskelet.global_transform
+	var yuk := dun.basis.inverse() * Vector3.UP
+	var ay := (dun * avuc).y
+	if zemin_koru and ay < 0.05:
+		avuc += yuk * (0.05 - ay)
 	var o := go.origin
 	var a := go.origin.distance_to(gd.origin)
 	var b := gd.origin.distance_to(gb.origin)
@@ -263,7 +274,17 @@ func _kol(yan: float, omuz: String, dirsek: String, bilek: String) -> void:
 	kut -= yd * kut.dot(yd)
 	kut = kut.normalized()
 	var ca := (a * a + u * u - b * b) / (2.0 * a * u)
-	var dy := o + yd * a * ca + kut * a * sqrt(maxf(0.0, 1.0 - ca * ca))
+	var sa := sqrt(maxf(0.0, 1.0 - ca * ca))
+	var dy := o + yd * a * ca + kut * a * sa
+	# dirsek yere girecekse kolun çevresinde yukarı döndür
+	if zemin_koru:
+		for tur in 8:
+			if (dun * dy).y >= 0.055:
+				break
+			kut += yuk * 0.45
+			kut -= yd * kut.dot(yd)
+			kut = kut.normalized()
+			dy = o + yd * a * ca + kut * a * sa
 	var q1 := _hizala(gd.origin - o, dy - o) * go.basis.get_rotation_quaternion()
 	var par := iskelet.get_bone_global_pose(iskelet.get_bone_parent(io)).basis.get_rotation_quaternion()
 	_kemik(io, par.inverse() * q1)

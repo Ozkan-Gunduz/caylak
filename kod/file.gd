@@ -218,6 +218,9 @@ func _topla(p: Vector3, dt: float) -> bool:
 	var kuv := 60.0 * derin + 520.0 * derin * derin
 	kuv += (13.0 if vn > 0.0 else 26.0) * vn * smoothstep(0.0, 0.25, derin)
 	v -= n * maxf(kuv, 0.0) * dt if vn > 0.0 else n * maxf(kuv, -4.0) * dt
+	# file topu fırlatmaz, bırakır
+	if v.dot(n) < -1.4:
+		v += n * (-1.4 - v.dot(n)) * minf(1.0, 40.0 * dt)
 	# ip sürtünmesi
 	v -= (v - n * v.dot(n)) * minf(1.0, 3.2 * dt)
 	top.linear_velocity = v

@@ -217,7 +217,7 @@ func _kaleci_resmi() -> void:
 	await _kaleciye(-2.6, 2.0, false, "k4")
 
 func _kaleciler() -> void:
-	for dx: float in [0.0, 0.5, -1.2, 2.0, -2.7]:
+	for dx: float in [0.4, -1.3, 2.6]:
 		for y: float in [0.15, 0.6, 1.0, 1.5, 2.1]:
 			var r := await _kaleciye(dx, y, true, "")
 			print("KALECİ ", dx, " ", y, "  temas ", r[0], "  tutarken en çok ", r[1], "  en alçak ", r[2])
@@ -229,7 +229,7 @@ func _fileler() -> void:
 	sahne.saha.file.sure_us = 0
 	for h: Array in [[0.0, 1.0], [-2.4, 1.7], [3.2, 0.4], [-3.4, 2.1], [1.5, 2.2], [3.45, 1.2]]:
 		var r := await _fileye(h[0], h[1], "")
-		print("FİLE ", sahne.saha.file.sure_us, " us ", h, " esneme ", r[0], " m, en geri z ", r[1], ", son yer ", r[2], ", ", r[3])
+		print("FİLE ", h, " esneme ", r[0], " m, en geri z ", r[1], ", son yer ", r[2], ", ", r[3])
 
 func _aut() -> void:
 	sahne.yeni()

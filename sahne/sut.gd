@@ -704,6 +704,9 @@ func _uzaklastir(o: Oyuncu, p: Vector3) -> void:
 
 func _top_izle(dt: float) -> void:
 	yol += dt
+	# golden sonra top içeride kalır
+	if gol_oldu and top.linear_velocity.z > 0.0 and top.global_position.z > -1.1:
+		top.linear_velocity.z *= exp(-7.0 * dt)
 	var p := top.global_position
 	if hal == Hal.TOP_SERBEST and _gol_mu(p):
 		return
