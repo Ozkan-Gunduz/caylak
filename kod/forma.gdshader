@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode cull_disabled; // yakadan bakınca içi de görünür
 // Kumaş: forma dokusu + sırtta ve şortta oyuncunun numarası
 uniform sampler2D doku : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D kabartma : hint_normal, filter_linear_mipmap;

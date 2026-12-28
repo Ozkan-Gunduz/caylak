@@ -59,6 +59,7 @@ var dokum := {ben = 0, arkadas = 0, savunma = 0, disari = 0}
 var saha: Saha
 var top: RigidBody3D
 var kam: Camera3D
+var vitrin_isik: OmniLight3D     # yalnız oyuncu ekranında yanar
 var arayuz: Control
 var yaziF: Font
 var sarsinti := 0.0
@@ -86,6 +87,12 @@ func _ready() -> void:
 	kam.keep_aspect = Camera3D.KEEP_WIDTH
 	kam.current = true
 	add_child(kam)
+	vitrin_isik = OmniLight3D.new()
+	vitrin_isik.light_color = Color("ffe9d2")
+	vitrin_isik.light_energy = 0.75
+	vitrin_isik.omni_range = 5.0
+	vitrin_isik.visible = false
+	add_child(vitrin_isik)
 	# öbürlerine senden farklı, birbirinden de farklı yüzler
 	var y := range(Oyuncu.YUZ_SAYISI)
 	y.erase(yuz_no)
@@ -314,12 +321,14 @@ func _forma_kamera() -> void:
 	if yuz_sekme:
 		o.y = 1.62
 		kam.position = o + Vector3(0.0, 0.04, 1.75)
-		kam.look_at(o + Vector3(0, -0.145, 0))
-		kam.fov = 22.0
+		kam.look_at(o + Vector3(0, -0.075, 0))
+		kam.fov = 14.5
+		vitrin_isik.position = kam.position + Vector3(-0.9, 0.35, -0.2)
 	else:
 		kam.position = o + Vector3(-0.5, 0.15, 3.0)
 		kam.look_at(o + Vector3(0, -0.42, 0))
 		kam.fov = 26.0
+		vitrin_isik.position = kam.position + Vector3(0.8, 0.6, -0.5)
 
 func _ayar_oku() -> void:
 	if FileAccess.file_exists("user://ayar.json"):
@@ -748,6 +757,10 @@ func _bitir() -> void:
 func _tepkiler() -> void:
 	for o: Oyuncu in [oyuncu, kaleci, savunmaci, savunmaci2, arkadas]:
 		o.bak_yeri = top.global_position
+	if hal == Hal.FORMA:
+		oyuncu.bak_yeri = kam.global_position
+		oyuncu.bakis = 0.75 if yuz_sekme else 0.0
+	vitrin_isik.visible = hal == Hal.FORMA
 	if hal < Hal.UCUS or hal == Hal.FORMA:
 		return
 	if ucus_t > 0.25:

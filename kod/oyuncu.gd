@@ -10,6 +10,7 @@ static var _klipler: Dictionary = {}
 const NUMARA_RENK := {ev = ["0d3a42", "ffcb1f"], arkadas = ["0d3a42", "ffcb1f"], rakip = ["0a1230", "2358c8"], kaleci = ["0b2a22", "f2f2ee"]}
 const NUMARA_BOY := 256
 const YUZ_SAYISI := 10
+const TEN_KISMA := Color(0.84, 0.80, 0.77)   # projektör altında açık ten beyaza kaçmasın
 static var _yuzler: Array = []
 static var _yuz_doku := {}
 var yuz_no := 0
@@ -96,9 +97,11 @@ func yuz(i: int) -> void:
 		y.albedo_texture = _yuz_doku[yuz_no]
 		y.texture_repeat = true
 		if y.resource_name != "goz":
-			y.metallic_specular = 0.35
+			y.metallic_specular = 0.3
+			y.albedo_color = TEN_KISMA
 		_bas.set_surface_override_material(s, y)
-	var ten := Color(_yuzler[yuz_no].ten)
+	# doku gibi doğrusal uzayda kısılır, boyunla kol aynı tonda kalsın
+	var ten := (Color(_yuzler[yuz_no].ten).srgb_to_linear() * TEN_KISMA.srgb_to_linear()).linear_to_srgb()
 	var m: MeshInstance3D = _model.find_child("govde", true, false)
 	for s in m.mesh.get_surface_count():
 		var y := m.get_surface_override_material(s) as BaseMaterial3D
