@@ -441,14 +441,14 @@ func _top_izle(dt: float) -> void:
 func _gol_kamerasi(p: Vector3) -> void:
 	kam_eski = [kam.global_transform, kam.fov]
 	var s := -signf(p.x) if absf(p.x) > 0.4 else 1.0
-	var yer := Vector3(clampf(p.x + s * 4.4, -5.2, 5.2), 1.55, 4.3)
-	var b := Transform3D(Basis(), yer).looking_at(Vector3(p.x * 0.9, clampf(p.y, 0.7, 1.7), -1.4))
+	var yer := Vector3(clampf(p.x + s * 3.3, -4.6, 4.6), 1.35, 2.7)
+	var b := Transform3D(Basis(), yer).looking_at(Vector3(p.x + s * 0.35, clampf(p.y * 0.8, 0.75, 1.35), -1.5))
 	if kam_gecis:
 		kam_gecis.kill()
 	kam_gecis = create_tween().set_ignore_time_scale(true)
-	kam_gecis.tween_method(_kam_ara.bind(kam_eski[0], b, float(kam_eski[1]), 46.0), 0.0, 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	kam_gecis.tween_method(_kam_ara.bind(kam_eski[0], b, float(kam_eski[1]), 42.0), 0.0, 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	kam_gecis.tween_interval(1.5)
-	kam_gecis.tween_method(_kam_ara.bind(b, kam_eski[0], 46.0, float(kam_eski[1])), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	kam_gecis.tween_method(_kam_ara.bind(b, kam_eski[0], 42.0, float(kam_eski[1])), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 func _kam_ara(u: float, a: Transform3D, b: Transform3D, f0: float, f1: float) -> void:
 	kam.global_transform = a.interpolate_with(b, u)

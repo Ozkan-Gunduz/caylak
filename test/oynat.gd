@@ -95,13 +95,13 @@ func _fileye(x: float, y: float, resim: String) -> Array:
 	var arka := 0.0
 	var girdi := -1
 	var g := 0
-	while g < 330:
+	while g < 400:
 		await process_frame
 		g += 1
 		arka = minf(arka, sahne.top.global_position.z)
 		if girdi < 0 and sahne.top.global_position.z < -0.9:
 			girdi = g
-		if resim != "" and girdi > 0 and g - girdi in [4, 20, 34, 48, 70, 110, 190]:
+		if resim != "" and girdi > 0 and g - girdi in [8, 14, 20, 26, 34, 48, 260]:
 			await _kare("%s_%03d" % [resim, g - girdi])
 	var p: Vector3 = sahne.top.global_position
 	return [snappedf(sahne.saha.file.en_derin, 0.01), snappedf(arka, 0.01), p.snappedf(0.01), sahne.yazi]
