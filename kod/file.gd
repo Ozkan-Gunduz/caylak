@@ -1,87 +1,106 @@
 class_name File
 extends MeshInstance3D
-## Kale filesi: sol yan + üst/arka + sağ yan tek bir kumaş gibi açılır.
-## Satır 0 üst direk/direk tepesi, son satır yer. İlk ve son sütun direklere bağlı.
-## Esneme kaba bir ızgarada dalga denklemiyle yürür, görüntüyü sık örgülü mesh verir. Uyurken işlem yapmaz.
+## Kale filesi: sol yan + üst/arka + sağ yan tek bir ağ. Düğümler ip gibi davranır:
+## çekince gerilir, itince buruşur, bırakınca salınıp eski yerine döner (Verlet).
+## Satır 0 üst direk, son satır yer. Uyurken işlem yapmaz.
 
-const YAN := 5            # yan filenin sütun aralığı
-const ARKA := 18          # arkanın sütun aralığı
+const YAN := 5
+const ARKA := 18
 const SUT := YAN * 2 + ARKA + 1
 const SAT := 13
-const SIK := 3            # görüntü ızgarası kaç kat sık
+const SIK := 4
 const X := Saha.YARI + Saha.DIREK
 const Y := Saha.YUK + Saha.DIREK
 const TOP_R := 0.11
 
 var top: RigidBody3D
-var en_derin := 0.0       # sınama için: topun fileyi en çok ittiği mesafe
-var _yer := PackedVector3Array()
-var _dis := PackedVector3Array()
-var _d := PackedVector3Array()
-var _h := PackedVector3Array()
+var en_derin := 0.0
+var disari_tasma := 0.0          # sınama: top file yüzeyinin ne kadar dışına çıktı
+var _yer := PackedVector3Array() # duruş
+var _dis := PackedVector3Array() # dışarı yön
+var _p := PackedVector3Array()
+var _o := PackedVector3Array()
+var _sabit := PackedByteArray()
+var _ia := PackedInt32Array()
+var _ib := PackedInt32Array()
+var _il := PackedFloat32Array()
 var _resim: Image
 var _doku: ImageTexture
+var _mal: ShaderMaterial
 var _uyanik := 0.0
+var _tek := false
+var _birik := 0.0
+var _n := Vector3.FORWARD
 
 func _ready() -> void:
-	_yer.resize(SUT * SAT)
-	_dis.resize(SUT * SAT)
-	_d.resize(SUT * SAT)
-	_h.resize(SUT * SAT)
+	var m := SUT * SAT
+	_yer.resize(m)
+	_dis.resize(m)
+	_sabit.resize(m)
 	for j in SAT:
 		for i in SUT:
 			var u := float(i)
 			var v := float(j) / (SAT - 1)
-			_yer[j * SUT + i] = _yuzey(u, v)
+			var k := j * SUT + i
+			_yer[k] = _yuzey(u, v)
 			var a := _yuzey(minf(u + 0.05, SUT - 1.0), v) - _yuzey(maxf(u - 0.05, 0.0), v)
 			var b := _yuzey(u, minf(v + 0.01, 1.0)) - _yuzey(u, maxf(v - 0.01, 0.0))
 			var n := b.cross(a).normalized()
-			# dışarı bakan yön
-			if n.dot(_yer[j * SUT + i] - Vector3(0, 0.9, -0.5)) < 0.0:
+			if n.dot(_yer[k] - Vector3(0, 0.9, -0.5)) < 0.0:
 				n = -n
-			_dis[j * SUT + i] = n
+			_dis[k] = n
+			var kose := (i == YAN or i == YAN + ARKA) and j == 4
+			_sabit[k] = 1 if i == 0 or i == SUT - 1 or j == 0 or j == SAT - 1 or kose else 0
+	for j in SAT:
+		for i in SUT:
+			var k := j * SUT + i
+			for q: int in [k + 1 if i < SUT - 1 else -1, k + SUT if j < SAT - 1 else -1]:
+				if q >= 0 and not (_sabit[k] and _sabit[q]):
+					_ia.append(k)
+					_ib.append(q)
+					_il.append(_yer[k].distance_to(_yer[q]) * 1.015)
+	_p = _yer.duplicate()
+	_o = _yer.duplicate()
 	_resim = Image.create_empty(SUT, SAT, false, Image.FORMAT_RGBAF)
 	_doku = ImageTexture.create_from_image(_resim)
-	var m := ShaderMaterial.new()
-	m.shader = preload("res://kod/file.gdshader")
-	m.set_shader_parameter("esneme", _doku)
+	_mal = ShaderMaterial.new()
+	_mal.shader = preload("res://kod/file.gdshader")
+	_mal.set_shader_parameter("esneme", _doku)
 	mesh = _orgu()
-	material_override = m
+	material_override = _mal
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	extra_cull_margin = 2.0
-	_askilar()
+	_taban()
 
 ## Üst direkten arkaya, oradan yere inen kesit (z, y). v 0..1
 static func _kesit(v: float) -> Vector2:
 	var a := Vector2(0.0, Y)
-	var b := Vector2(-1.0, Y - 0.04)
-	var c := Vector2(-1.28, Y - 0.30)
-	var d := Vector2(-2.05, 0.0)
+	var b := Vector2(-1.05, Y - 0.05)
+	var c := Vector2(-1.32, Y - 0.30)
+	var d := Vector2(-2.0, 0.02)
 	if v < 0.27:
 		return a.lerp(b, v / 0.27)
 	if v < 0.37:
 		var t := (v - 0.27) / 0.10
-		return a.lerp(b, 1.0).lerp(Vector2(-1.2, Y - 0.06), t).lerp(Vector2(-1.2, Y - 0.06).lerp(c, t), t)
+		var e := Vector2(-1.24, Y - 0.07)
+		return b.lerp(e, t).lerp(e.lerp(c, t), t)
 	return c.lerp(d, (v - 0.37) / 0.63)
 
 static func _yuzey(u: float, v: float) -> Vector3:
 	var k := _kesit(v)
 	if u <= YAN or u >= YAN + ARKA:
 		var sol := u <= YAN
-		var s := u / YAN if sol else (SUT - 1.0 - u) / YAN     # 0 direk, 1 arka köşe
+		var s := u / YAN if sol else (SUT - 1.0 - u) / YAN
 		var p := Vector2(0.0, Y * (1.0 - v)).lerp(k, s)
-		var sis := 0.09 * sin(PI * s) * sin(PI * v)
+		var sis := 0.05 * sin(PI * s) * sin(PI * v)
 		return Vector3((-X - sis) if sol else (X + sis), p.y, p.x)
 	var x := (u - YAN) / ARKA * 2.0 - 1.0
 	var g := 1.0 - x * x
-	# üstte kendi ağırlığıyla sarkar, arkada karnı çıkar, kıvrımlar inişte belirginleşir
-	var sark := 0.17 * g * sin(PI * clampf(v / 0.40, 0.0, 1.0))
-	var karin := 0.15 * g * sin(PI * clampf((v - 0.30) / 0.70, 0.0, 1.0))
-	var kivrim := 0.035 * sin(x * 15.0 + v * 2.5) * smoothstep(0.0, 0.5, v) * smoothstep(0.0, 0.15, 1.0 - absf(x))
-	return Vector3(x * X, k.y - sark, k.x - karin - kivrim)
+	var sark := 0.13 * g * sin(PI * clampf(v / 0.40, 0.0, 1.0))
+	var karin := 0.10 * g * sin(PI * clampf((v - 0.30) / 0.70, 0.0, 1.0))
+	return Vector3(x * X, k.y - sark, k.x - karin)
 
 func _orgu() -> ArrayMesh:
-	var am := ArrayMesh.new()
 	var t := SurfaceTool.new()
 	t.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tab := 0
@@ -110,56 +129,63 @@ func _orgu() -> ArrayMesh:
 				for q: int in [o, o + 1, o + nu + 1, o + 1, o + nu + 2, o + nu + 1]:
 					t.add_index(q)
 		tab += (nu + 1) * (nv + 1)
-	return t.commit(am)
+	return t.commit()
 
-## Arkadaki iki direk ve fileyi geren halatlar
-func _askilar() -> void:
+## Filenin bağlandığı yer çubukları ve arka köşe askıları
+func _taban() -> void:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("8c97b5")
-	m.roughness = 0.5
-	for s: float in [-1.0, 1.0]:
-		var kose := Vector3(s * X, _kesit(0.30).y, _kesit(0.30).x)
-		var dip := Vector3(s * (X + 0.15), 0.0, -2.75)
-		var tepe := dip + Vector3(0, 2.62, 0)
-		for c: Array in [[dip, tepe, 0.035], [tepe, kose, 0.009]]:
-			var a: Vector3 = c[0]
-			var b: Vector3 = c[1]
-			var k := CylinderMesh.new()
-			k.top_radius = c[2]
-			k.bottom_radius = c[2]
-			k.height = a.distance_to(b)
-			k.radial_segments = 8
-			k.material = m
-			var g := MeshInstance3D.new()
-			g.mesh = k
-			g.position = (a + b) * 0.5
-			var y := (b - a).normalized()
-			var x := y.cross(Vector3(0.3, 0.1, 1.0)).normalized()
-			g.basis = Basis(x, y, x.cross(y))
-			add_child(g)
+	m.albedo_color = Color("d9dde8")
+	m.roughness = 0.45
+	var kose := _kesit(4.0 / (SAT - 1))
+	for c: Array in [[Vector3(-X, 0.03, 0), Vector3(-X, 0.03, -2.0), 0.028], [Vector3(X, 0.03, 0), Vector3(X, 0.03, -2.0), 0.028], [Vector3(-X, 0.03, -2.0), Vector3(X, 0.03, -2.0), 0.028],
+			[Vector3(-X, Y, 0), Vector3(-X, kose.y, kose.x), 0.018], [Vector3(X, Y, 0), Vector3(X, kose.y, kose.x), 0.018],
+			[Vector3(-X, kose.y, kose.x), Vector3(-X, 0.03, -2.0), 0.018], [Vector3(X, kose.y, kose.x), Vector3(X, 0.03, -2.0), 0.018]]:
+		var a: Vector3 = c[0]
+		var b: Vector3 = c[1]
+		var k := CylinderMesh.new()
+		k.top_radius = c[2]
+		k.bottom_radius = c[2]
+		k.height = a.distance_to(b)
+		k.radial_segments = 8
+		k.material = m
+		var g := MeshInstance3D.new()
+		g.mesh = k
+		g.position = (a + b) * 0.5
+		var y := (b - a).normalized()
+		var x := y.cross(Vector3(0.3, 0.1, 1.0)).normalized()
+		g.basis = Basis(x, y, x.cross(y))
+		add_child(g)
 
 func sifirla() -> void:
 	en_derin = 0.0
+	disari_tasma = 0.0
 
 func _physics_process(dt: float) -> void:
 	if top == null:
 		return
 	var p := top.global_position
-	var yakin := not top.freeze and p.z < 0.15 and p.z > -3.2 and absf(p.x) < X + 0.6 and p.y < Y + 0.3
-	if yakin:
-		_topla(p, dt)
+	var deger := false
+	if not top.freeze and p.z < 0.1 and p.z > -3.4 and absf(p.x) < X + 0.7 and p.y < Y + 0.4:
+		deger = _topla(p, dt)
+	if not deger:
+		_mal.set_shader_parameter("top", Vector3(0, -50, 0))
 	if _uyanik <= 0.0:
 		return
 	_uyanik -= dt
-	_yuru(dt)
-	for j in SAT:
-		for i in SUT:
-			var d := _d[j * SUT + i]
-			_resim.set_pixel(i, j, Color(d.x, d.y, d.z))
+	# ip hesabı saniyede 60
+	_birik += dt
+	if _birik < 1.0 / 61.0:
+		return
+	var h := minf(_birik, 1.0 / 40.0)
+	_birik = 0.0
+	_yuru(h, p if deger else Vector3(0, -50, 0))
+	for k in _p.size():
+		var d := _p[k] - _yer[k]
+		_resim.set_pixel(k % SUT, k / SUT, Color(d.x, d.y, d.z))
 	_doku.update(_resim)
 
-## Top fileye değiyorsa düğümleri iter, file de topu yavaşlatıp geri bırakır
-func _topla(p: Vector3, dt: float) -> void:
+## Top ile file arasındaki kuvvet: file topu yakalar, hızını yutar, bırakır; top dibe düşer
+func _topla(p: Vector3, dt: float) -> bool:
 	var en := 1e9
 	var e := 0
 	for k in _yer.size():
@@ -167,43 +193,82 @@ func _topla(p: Vector3, dt: float) -> void:
 		if m < en:
 			en = m
 			e = k
-	var n := _dis[e]
-	var derin := (p - _yer[e]).dot(n) + TOP_R
-	var icten := p.z < 0.0 and absf(p.x) < X + 0.5 and derin > 0.0 and derin < 1.6
-	if not icten:
-		return
+	# yönü komşularla yumuşat: köşede ani dönmesin
+	var n := Vector3.ZERO
+	var yuz := 0.0
+	var wt := 0.0
+	for k in _yer.size():
+		var d2 := _yer[k].distance_squared_to(p)
+		if d2 < 0.8:
+			var w := exp(-(d2 - en) * 7.0)
+			n += _dis[k] * w
+			yuz += (p - _yer[k]).dot(_dis[k]) * w
+			wt += w
+	n = n.normalized()
+	var derin := yuz / wt + TOP_R
+	if p.z > 0.0 or derin <= 0.0 or derin > 1.8:
+		return false
+	_n = n
 	var v := top.linear_velocity
 	var vn := v.dot(n)
-	# yay + sürtünme: ilk temasta yumuşak, derinleştikçe sert
-	var a := -n * (170.0 * derin + 260.0 * derin * derin + maxf(vn, 0.0) * 11.0)
-	v += a * dt
-	# file topu kavrar: yana kayma ve geri sekme sönümlenir
-	v -= (v - n * v.dot(n)) * minf(1.0, 5.0 * dt)
-	if v.dot(n) < -2.2:
-		v += n * (-2.2 - v.dot(n)) * minf(1.0, 30.0 * dt)
+	# ilk santimler boşluk, sonra ipler hızla gerilir
+	var kuv := 60.0 * derin + 520.0 * derin * derin
+	kuv += (13.0 if vn > 0.0 else 26.0) * vn * smoothstep(0.0, 0.25, derin)
+	v -= n * maxf(kuv, 0.0) * dt if vn > 0.0 else n * maxf(kuv, -4.0) * dt
+	# ip sürtünmesi
+	v -= (v - n * v.dot(n)) * minf(1.0, 3.2 * dt)
 	top.linear_velocity = v
-	top.angular_velocity *= exp(-6.0 * dt)
+	top.angular_velocity *= exp(-8.0 * dt)
 	en_derin = maxf(en_derin, derin)
-	_uyanik = 3.5
-	for k in _yer.size():
-		var f := _yer[k] + _d[k] - p
-		var yan := (f - n * f.dot(n)).length()
-		if yan < 0.55:
-			# topun üstünde tam, çevresinde çadır gibi inen itme
-			var ist := derin * exp(-yan * yan * 9.0)
-			var su := _d[k].dot(n)
-			if ist > su:
-				_d[k] += n * (ist - su)
-				_h[k] = n * maxf(vn, 0.0) * exp(-yan * yan * 9.0)
+	_uyanik = 4.0
+	_mal.set_shader_parameter("top", p)
+	_mal.set_shader_parameter("yon", n)
+	return true
 
-func _yuru(dt: float) -> void:
-	const C := 95.0        # dalga hızı
-	const K := 26.0        # eski biçimine dönme
-	const S := 2.6         # sönüm
-	var y := _d.duplicate()
-	for j in range(1, SAT - 1):
-		for i in range(1, SUT - 1):
-			var k := j * SUT + i
-			var l := y[k - 1] + y[k + 1] + y[k - SUT] + y[k + SUT] - y[k] * 4.0
-			_h[k] = (_h[k] + (l * C - y[k] * K) * dt) * (1.0 - S * dt)
-			_d[k] = y[k] + _h[k] * dt
+func _yuru(h: float, topp: Vector3) -> void:
+	var son := exp(-1.5 * h)
+	var don := 16.0 * h * h
+	var var_top := topp.y > -10.0
+	for k in _p.size():
+		if _sabit[k]:
+			continue
+		var c := _p[k]
+		var y := c + (c - _o[k]) * son + (_yer[k] - c) * don
+		_o[k] = c
+		if y.y < 0.02:
+			y.y = 0.02
+		_p[k] = y
+	for tur in 3:
+		for q in _ia.size():
+			var a := _ia[q]
+			var b := _ib[q]
+			var d := _p[b] - _p[a]
+			var u := d.length()
+			var f := u - _il[q]
+			# ip yalnız gerilince çeker, toplanınca hafifçe direnir
+			if f < 0.0:
+				f *= 0.08
+			if u < 1e-5:
+				continue
+			d *= f / u
+			if _sabit[a]:
+				_p[b] -= d
+			elif _sabit[b]:
+				_p[a] += d
+			else:
+				d *= 0.5
+				_p[a] += d
+				_p[b] -= d
+		if var_top:
+			# topun çevresindeki düğümler topun dışında, çadır gibi
+			for k in _p.size():
+				if _sabit[k]:
+					continue
+				var f := _p[k] - topp
+				if f.length_squared() > 0.5:
+					continue
+				var s := f.dot(_n)
+				var lat := (f - _n * s).length()
+				var ist := 0.12 - lat * 0.62
+				if s < ist and s > -0.75:
+					_p[k] += _n * (ist - s)

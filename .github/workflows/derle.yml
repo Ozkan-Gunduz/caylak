@@ -54,7 +54,7 @@ jobs:
       - name: Oynat, resim çek
         if: always()
         continue-on-error: true
-        run: timeout 900 xvfb-run -a -s "-screen 0 800x1000x24" ~/godot/godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 390x844 --fixed-fps 60 -s res://test/oynat.gd -- resim 2>&1 | tee build/rapor/4_resim.txt
+        run: timeout 900 xvfb-run -a -s "-screen 0 900x1800x24" ~/godot/godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 780x1688 --fixed-fps 60 -s res://test/oynat.gd -- resim 2>&1 | tee build/rapor/4_resim.txt
       - name: Web çıktısı
         run: |
           set -o pipefail

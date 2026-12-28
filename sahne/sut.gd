@@ -103,6 +103,7 @@ func _ready() -> void:
 	savunmaci2 = Oyuncu.new("rakip", y[2], 3)
 	arkadas = Oyuncu.new("arkadas", y[3], 7)
 	rakipler = [savunmaci, savunmaci2]
+	kaleci.zemin_koru = true
 	sutor = oyuncu
 	for o: Oyuncu in [oyuncu, kaleci, savunmaci, savunmaci2, arkadas]:
 		add_child(o)
@@ -452,7 +453,7 @@ func _kaleci_planla() -> void:
 	if ucar:
 		ad_klip = "dalisA" if yu < 0.95 else "dalis"
 	else:
-		ad_klip = "cok" if yu < 0.85 else ("gogus" if yu < 2.15 else "uzan")
+		ad_klip = "cok" if yu < 1.05 else ("gogus" if yu < 2.15 else "uzan")
 	var k := Oyuncu.klip(ad_klip)
 	var g := signf(fark) if fark != 0.0 else 1.0
 	var el: Array = k.el
@@ -460,7 +461,7 @@ func _kaleci_planla() -> void:
 	var el_x := p.x if tutar else kaleci.position.x + g * minf(ad - 0.6, maxf(1.0, menzil)) * B
 	var v := hiz / B * exp(-0.18 * varis)
 	kurtaris = {klip = ad_klip, varis = varis, tutar = tutar, yer = p, x0 = kaleci.position.x,
-		x1 = (el_x - g * float(el[0])) if ucar else el_x, dy = clampf(p.y - float(el[1]), -0.35, 0.7) if ucar else 0.0,
+		x1 = (el_x - g * float(el[0])) if ucar else el_x, dy = clampf(p.y - float(el[1]), -0.75, 0.95) if ucar else 0.0,
 		temas = float(k.temas), yon = g, ucar = ucar, basladi = false,
 		yakalar = tutar and ((v < 22.0 + kaleci_gucu * 7.0 and ad < menzil - 0.7) if ucar else (v < 33.0 or randf() < 0.6))}
 
@@ -477,7 +478,13 @@ func _kaleci_isle() -> void:
 	var u := clampf((ucus_t - bas) / maxf(0.05, kurtaris.varis - bas), 0.0, 1.0)
 	var sonra := maxf(0.0, ucus_t - float(kurtaris.varis))
 	kaleci.position.x = lerpf(kurtaris.x0, kurtaris.x1, pow(u, 1.35))
-	kaleci.position.y = float(kurtaris.dy) * (u * u if sonra == 0.0 else maxf(0.0, 1.0 - sonra / 0.22))
+	# yükseklik farkı kalçanın yerden yüksekliğiyle orantılı uygulanır: düşerken yere gömülmez
+	var kalca := kaleci.iskelet.get_bone_global_pose(kaleci.iskelet.find_bone("kalca")).origin.y
+	kaleci.position.y = float(kurtaris.dy) * u * u * clampf((kalca - 0.19) / 0.80, 0.0, 1.0)
+	# eller topun geleceği yere uzanır; çeldiyse bırakır, tuttuysa bırakmaz
+	if kurtaris.tutar and not kaleci._tutulan:
+		kaleci.el_yeri = kurtaris.yer
+		kaleci.el_w = smoothstep(float(kurtaris.varis) - 0.24, float(kurtaris.varis) - 0.02, ucus_t) * (1.0 - smoothstep(0.06, 0.32, sonra))
 	# atak sürüyorsa çabuk toparlanır
 	if hal != Hal.SONUC and sonra > 0.25:
 		kaleci.anim.speed_scale = 1.8
@@ -487,6 +494,7 @@ func _kaleci_isle() -> void:
 func _kaleci_kalk() -> void:
 	var y: float = kaleci.position.x + (float(kurtaris.yon) * 0.35 if kurtaris.ucar else 0.0)
 	kurtaris = {}
+	kaleci.birak()
 	kaleci.aynala(false)
 	kaleci.yerles(Vector3(y, 0, KALECI_Z), 0.0)
 	kaleci.oynat("hazir", 0.3)
@@ -549,6 +557,7 @@ func _savunmaci_kesti(p: Vector3) -> bool:
 func _kurtardi() -> void:
 	if kurtaris.yakalar:
 		_yaz("KALECİ TUTTU", Color.WHITE)
+		kaleci.tut_topu(top)
 		_bitir()
 	else:
 		_yaz("KALECİ ÇELDİ", Color.WHITE)
@@ -830,8 +839,6 @@ func _process(dt: float) -> void:
 		Hal.SONUC:
 			ucus_t += dt
 			_kaleci_isle()
-			if not kurtaris.is_empty() and kurtaris.get("yakalar", false):
-				top.global_position = top.global_position.lerp(kaleci.eller() + Vector3(0, 0, 0.1), 1.0 - exp(-dt * 14.0))
 	if hal in [Hal.VURUS, Hal.UCUS, Hal.TOP_SERBEST, Hal.SONUC] and oyuncu.anim.speed_scale == 0.0:
 		oyuncu.surdur()
 	sarsinti = maxf(0.0, sarsinti - dt * 0.5)

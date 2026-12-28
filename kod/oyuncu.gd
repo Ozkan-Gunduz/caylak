@@ -22,6 +22,14 @@ var bak_yeri := Vector3.ZERO
 var bakis := 0.0
 var _bakis_simdi := 0.0
 var _hiz := 0.0
+## Eller: el_yeri'ndeki topu iki yandan kavrar (dünya). el_w 0..1
+var el_yeri := Vector3.ZERO
+var el_w := 0.0
+var zemin_koru := false          # gövde yere girmesin (kaleci)
+var _tutulan: Node3D             # göğse çekilen top
+var _tut_yer := Vector3.ZERO
+var _tut_t := 0.0
+var _ek := Vector3.ZERO          # bu karede modele eklenen kayma (geri alınır)
 var _tut := -1.0          # klip bu ana gelince donar
 var _yazi: Label
 var _tuval: SubViewport
@@ -146,15 +154,141 @@ func oynat(ad: String, gecis := 0.22, bastan := 0.0) -> void:
 		anim.seek(bastan, true)
 
 func _process(dt: float) -> void:
+	_model.position -= _ek
+	_ek = Vector3.ZERO
 	anim.advance(dt)
 	if _tut >= 0.0 and anim.current_animation_position >= _tut:
 		anim.speed_scale = 0.0
 	var s := exp(-9.0 * dt)
 	_model.position *= s
 	_model.rotation.y *= s
+	if zemin_koru:
+		_yerden_kaldir()
+	if _tutulan:
+		_topu_tut(dt)
+	if el_w > 0.001:
+		_govde_uzan()
+		if zemin_koru:
+			_yerden_kaldir()
+		_kol(1.0, "kolL", "onL", "elL")
+		_kol(-1.0, "kolR", "onR", "elR")
 	_bakis_simdi = move_toward(_bakis_simdi, bakis, dt * 3.0)
 	if _bakis_simdi > 0.001:
 		_basi_cevir(_bakis_simdi)
+
+const _KALIN := {kalca = 0.13, gogus = 0.13, kafa = 0.02, kolL = 0.07, kolR = 0.07, onL = 0.045, onR = 0.045, baL = 0.06, baR = 0.06, ayL = 0.085, ayR = 0.085}
+
+func _kay(d: Vector3) -> void:
+	# dünya kayması; _model'in ana düğümü bu oyuncu (ölçeksiz)
+	var y := global_basis.inverse() * d
+	_ek += y
+	_model.position += y
+
+## En alçak eklem zeminin altındaysa modeli o kadar kaldırır
+func _yerden_kaldir() -> void:
+	var en := 0.0
+	var g := iskelet.global_transform
+	for ad: String in _KALIN:
+		en = minf(en, (g * iskelet.get_bone_global_pose(iskelet.find_bone(ad)).origin).y - float(_KALIN[ad]))
+	if en < 0.0:
+		_kay(Vector3(0, -en, 0))
+
+func alcak() -> float:
+	var en := 9.0
+	for ad: String in _KALIN:
+		en = minf(en, (iskelet.global_transform * iskelet.get_bone_global_pose(iskelet.find_bone(ad)).origin).y - float(_KALIN[ad]))
+	return en
+
+## Top kaleciye geçer: önce yakaladığı yerde, sonra göğsüne çeker
+func tut_topu(n: Node3D) -> void:
+	_tutulan = n
+	_tut_t = 0.0
+	_tut_yer = _gogus().affine_inverse() * n.global_position
+	el_w = 1.0
+
+func birak() -> void:
+	_tutulan = null
+	el_w = 0.0
+
+func _gogus() -> Transform3D:
+	return iskelet.global_transform * iskelet.get_bone_global_pose(iskelet.find_bone("gogus"))
+
+func _topu_tut(dt: float) -> void:
+	_tut_t += dt
+	var u := smoothstep(0.10, 0.62, _tut_t)
+	var g := _gogus()
+	var y := g * _tut_yer.lerp(Vector3(0, 0.02, 0.27), u)
+	y.y = maxf(y.y, 0.115)
+	_tutulan.global_position = y
+	el_yeri = y
+
+## Kol yetmiyorsa gövde topa doğru uzanır: elle top arasında boşluk kalmaz
+func _govde_uzan() -> void:
+	var g := iskelet.global_transform
+	var o := g * ((iskelet.get_bone_global_pose(iskelet.find_bone("kolL")).origin + iskelet.get_bone_global_pose(iskelet.find_bone("kolR")).origin) * 0.5)
+	var d := el_yeri - o
+	var fazla := d.length() - 0.53
+	if fazla > 0.0:
+		_kay(d.normalized() * fazla * el_w)
+
+## İki kemikli kol çözümü: avuç topun yanına oturur, dirsek doğal tarafında kalır
+func _kol(yan: float, omuz: String, dirsek: String, bilek: String) -> void:
+	var io := iskelet.find_bone(omuz)
+	var idd := iskelet.find_bone(dirsek)
+	var ib := iskelet.find_bone(bilek)
+	var go := iskelet.get_bone_global_pose(io)
+	var gd := iskelet.get_bone_global_pose(idd)
+	var gb := iskelet.get_bone_global_pose(ib)
+	var top_ := iskelet.global_transform.affine_inverse() * el_yeri
+	var gogus := iskelet.get_bone_global_pose(iskelet.find_bone("gogus")).basis.orthonormalized()
+	# topun iki yanı: göğsün sağ-sol ekseni, bakış doğrultusuna dik
+	var bak := (top_ - go.origin).normalized()
+	var e := gogus.x - bak * gogus.x.dot(bak)
+	e = e.normalized() if e.length() > 0.05 else gogus.x
+	var avuc := top_ + e * yan * 0.118
+	var o := go.origin
+	var a := go.origin.distance_to(gd.origin)
+	var b := gd.origin.distance_to(gb.origin)
+	var h := avuc - (avuc - o).normalized() * 0.055
+	var d := h - o
+	var u := clampf(d.length(), absf(a - b) + 0.02, a + b - 0.004)
+	var yd := d.normalized()
+	h = o + yd * u
+	# dirsek yönü: şimdiki dirsek + dışarı-aşağı-geri
+	var kut := (gd.origin - o).normalized() * 0.6 + gogus * Vector3(yan * 0.55, -0.55, -0.25)
+	kut -= yd * kut.dot(yd)
+	kut = kut.normalized()
+	var ca := (a * a + u * u - b * b) / (2.0 * a * u)
+	var dy := o + yd * a * ca + kut * a * sqrt(maxf(0.0, 1.0 - ca * ca))
+	var q1 := _hizala(gd.origin - o, dy - o) * go.basis.get_rotation_quaternion()
+	var par := iskelet.get_bone_global_pose(iskelet.get_bone_parent(io)).basis.get_rotation_quaternion()
+	_kemik(io, par.inverse() * q1)
+	var g2 := iskelet.get_bone_global_pose(idd)
+	var b2 := iskelet.get_bone_global_pose(ib)
+	var q2 := _hizala(b2.origin - g2.origin, h - g2.origin) * g2.basis.get_rotation_quaternion()
+	_kemik(idd, iskelet.get_bone_global_pose(io).basis.get_rotation_quaternion().inverse() * q2)
+	var g3 := iskelet.get_bone_global_pose(ib)
+	var el := g3.basis * Vector3(yan * 0.40, -0.90, 0.15).normalized()
+	var q3 := _hizala(el, avuc - g3.origin) * g3.basis.get_rotation_quaternion()
+	_kemik(ib, iskelet.get_bone_global_pose(idd).basis.get_rotation_quaternion().inverse() * q3)
+
+func _kemik(i: int, q: Quaternion) -> void:
+	iskelet.set_bone_pose_rotation(i, iskelet.get_bone_pose_rotation(i).slerp(q.normalized(), el_w))
+
+static func _hizala(a: Vector3, b: Vector3) -> Quaternion:
+	a = a.normalized()
+	b = b.normalized()
+	if a.dot(b) < -0.999:
+		return Quaternion(Vector3.UP, PI)
+	return Quaternion(a, b)
+
+## Avuç ile top yüzeyi arasındaki en büyük boşluk (sınama)
+func avuc_boslugu(p: Vector3) -> float:
+	var en := 0.0
+	for k: Array in [["elL", 1.0], ["elR", -1.0]]:
+		var g := iskelet.global_transform * iskelet.get_bone_global_pose(iskelet.find_bone(k[0]))
+		en = maxf(en, (g * (Vector3(float(k[1]) * 0.40, -0.90, 0.15).normalized() * 0.055)).distance_to(p) - 0.11)
+	return en
 
 ## Başı gövdenin izin verdiği kadar bak_yeri'ne döndürür (yana 70, yukarı aşağı 25 derece)
 func _basi_cevir(w: float) -> void:
@@ -194,6 +328,8 @@ func yerles(yer: Vector3, aci: float) -> void:
 		_model.rotation.y = wrapf(a - aci, -PI, PI)
 
 func hemen() -> void:
+	birak()
+	_ek = Vector3.ZERO
 	_model.position = Vector3.ZERO
 	_model.rotation = Vector3.ZERO
 	_hiz = 0.0

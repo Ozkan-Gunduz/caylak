@@ -17,8 +17,9 @@ func _basla() -> void:
 	await _bekle(10)
 	if a.size() > 0 and a[0] == "resim":
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(klasor))
-		for i in 4:
+		for i in 2:
 			await _vurus(i, true)
+		await _kaleci_resmi()
 		await _direge(true, 3.70, 1.1, 0)
 		await _aut()
 		await _gol_resmi()
@@ -48,6 +49,7 @@ func _basla() -> void:
 			await _vurus(i, false)
 		await _direkler()
 		await _fileler()
+		await _kaleciler()
 		print("DÖNEN: ", sahne.dokum)
 		print("SONUÇ: ", sahne.atis, " şut, ", sahne.gol, " gol  ", dokum)
 	quit(0)
@@ -110,7 +112,7 @@ func _fileye(x: float, y: float, resim: String) -> Array:
 		arka = minf(arka, sahne.top.global_position.z)
 		if girdi < 0 and sahne.top.global_position.z < -0.9:
 			girdi = g
-		if resim != "" and girdi > 0 and g - girdi in [8, 14, 20, 26, 34, 48, 260]:
+		if resim != "" and girdi > 0 and g - girdi in [1, 3, 5, 7, 10, 14, 20, 28, 40, 60]:
 			await _kare("%s_%03d" % [resim, g - girdi])
 	var p: Vector3 = sahne.top.global_position
 	return [snappedf(sahne.saha.file.en_derin, 0.01), snappedf(arka, 0.01), p.snappedf(0.01), sahne.yazi]
@@ -165,6 +167,57 @@ func _donen_resmi() -> void:
 			await _kare("r%02d_e" % deneme)
 			return
 	push_error("dönen topa hiç yetişilemedi")
+
+## Kaleciye istenen yere top yollar; avuç-top boşluğunu ve gövdenin zemine girişini ölçer
+func _kaleciye(dx: float, y: float, tutsun: bool, resim: String) -> Array:
+	sahne.yeni()
+	await _bekle(6)
+	_bosalt()
+	sahne.top_yeri = Vector3(0.0, 0.11, 13)
+	sahne.kaleci.position.x = 0.0
+	sahne.kal = 2
+	sahne.birakilan = 0.7
+	sahne.hal = sahne.Hal.HEDEF
+	sahne._vur()
+	sahne.hedef = Vector3(dx * 1.07, y, 0)
+	sahne.uzunluk = Vector2(dx * 1.07, 13).length()
+	sahne.zorla = 1
+	var bos := 0.0
+	var temas := -1.0
+	var al := 9.0
+	var son := -1
+	for g in 210:
+		await process_frame
+		if not sahne.kurtaris.is_empty():
+			sahne.kurtaris.yakalar = tutsun
+			al = minf(al, sahne.kaleci.alcak())
+		if resim != "":
+			var o: Vector3 = sahne.kaleci.position
+			sahne.kam.global_position = Vector3(dx * 0.7 + 1.2, 1.3, 4.2)
+			sahne.kam.look_at(Vector3(dx * 0.7, 0.85, 0.7))
+			sahne.kam.fov = 34.0
+		if sahne.hal == sahne.Hal.SONUC or sahne.hal == sahne.Hal.DONEN or sahne.hal == sahne.Hal.TOP_SERBEST:
+			son += 1
+			if son == 0:
+				await process_frame
+				temas = sahne.kaleci.avuc_boslugu(sahne.kurtaris.yer)
+			if tutsun and son > 0:
+				bos = maxf(bos, sahne.kaleci.avuc_boslugu(sahne.top.global_position))
+			if resim != "" and son in [0, 8, 20, 40, 80]:
+				await _kare("%s_%02d" % [resim, son])
+	return [snappedf(temas, 0.01), snappedf(bos, 0.01), snappedf(al, 0.01)]
+
+func _kaleci_resmi() -> void:
+	await _kaleciye(2.4, 0.9, true, "k1")
+	await _kaleciye(-1.9, 0.2, true, "k2")
+	await _kaleciye(0.3, 1.0, true, "k3")
+	await _kaleciye(-2.6, 2.0, false, "k4")
+
+func _kaleciler() -> void:
+	for dx: float in [0.0, 0.5, -1.2, 2.0, -2.7]:
+		for y: float in [0.15, 0.6, 1.0, 1.5, 2.1]:
+			var r := await _kaleciye(dx, y, true, "")
+			print("KALECİ ", dx, " ", y, "  temas ", r[0], "  tutarken en çok ", r[1], "  en alçak ", r[2])
 
 func _gol_resmi() -> void:
 	await _fileye(-2.4, 1.7, "g")
