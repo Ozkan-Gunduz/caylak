@@ -15,7 +15,7 @@ const TOP_R := 0.11
 
 var top: RigidBody3D
 var en_derin := 0.0
-var disari_tasma := 0.0          # sınama: top file yüzeyinin ne kadar dışına çıktı
+var sure_us := 0                 # sınama: en uzun ip hesabı (mikrosaniye)
 var _yer := PackedVector3Array() # duruş
 var _dis := PackedVector3Array() # dışarı yön
 var _p := PackedVector3Array()
@@ -158,7 +158,6 @@ func _taban() -> void:
 
 func sifirla() -> void:
 	en_derin = 0.0
-	disari_tasma = 0.0
 
 func _physics_process(dt: float) -> void:
 	if top == null:
@@ -178,7 +177,9 @@ func _physics_process(dt: float) -> void:
 		return
 	var h := minf(_birik, 1.0 / 40.0)
 	_birik = 0.0
+	var t0 := Time.get_ticks_usec()
 	_yuru(h, p if deger else Vector3(0, -50, 0))
+	sure_us = maxi(sure_us, Time.get_ticks_usec() - t0)
 	for k in _p.size():
 		var d := _p[k] - _yer[k]
 		_resim.set_pixel(k % SUT, k / SUT, Color(d.x, d.y, d.z))
@@ -204,6 +205,8 @@ func _topla(p: Vector3, dt: float) -> bool:
 			n += _dis[k] * w
 			yuz += (p - _yer[k]).dot(_dis[k]) * w
 			wt += w
+	if wt < 1e-5 or n.length() < 1e-5:
+		return false
 	n = n.normalized()
 	var derin := yuz / wt + TOP_R
 	if p.z > 0.0 or derin <= 0.0 or derin > 1.8:

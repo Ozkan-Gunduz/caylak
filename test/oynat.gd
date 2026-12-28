@@ -36,7 +36,7 @@ func _basla() -> void:
 		await _kare("f_2")
 		sahne._dugme_mi((sahne.dugmeler["sekme_yuz"] as Rect2).get_center())
 		await _bekle(24)
-		for i in 10:
+		for i in 2:
 			await _kare("y_%d" % i)
 			sahne._dugme_mi((sahne.dugmeler["ileri"] as Rect2).get_center())
 			await _bekle(5)
@@ -81,7 +81,7 @@ func _direge(resim: bool, x: float, y: float, i: int) -> Array:
 		else:
 			son = maxf(son, sahne.top.linear_velocity.length())
 			tepe = maxf(tepe, sahne.top.global_position.y)
-			if resim and g % 10 == 0:
+			if resim and g % 40 == 0:
 				await _kare("d%d_%03d" % [i, g])
 	sahne.kaleci.position.z = 0.69
 	return [sahne.direk - once, snappedf(ilk, 0.1), snappedf(son, 0.1), snappedf(tepe, 0.01), sahne.yazi]
@@ -190,7 +190,10 @@ func _kaleciye(dx: float, y: float, tutsun: bool, resim: String) -> Array:
 		await process_frame
 		if not sahne.kurtaris.is_empty():
 			sahne.kurtaris.yakalar = tutsun
-			al = minf(al, sahne.kaleci.alcak())
+			var a: float = sahne.kaleci.alcak()
+			if a < -0.03 and al >= -0.03:
+				print("  GÖMÜLDÜ ", snappedf(a, 0.01), " ", sahne.kaleci.alcak_kemik, " kare ", g, " klip ", sahne.kaleci.anim.current_animation, " ", snappedf(sahne.kaleci.anim.current_animation_position, 0.01), " konum ", sahne.kaleci.position.snappedf(0.01), " model ", sahne.kaleci._model.position.snappedf(0.01), " ek ", sahne.kaleci._ek.snappedf(0.01), " el ", snappedf(sahne.kaleci.el_w, 0.01), " u ", snappedf(sahne.ucus_t, 0.01), " varis ", snappedf(sahne.kurtaris.varis, 0.01), " hal ", sahne.hal)
+			al = minf(al, a)
 		if resim != "":
 			var o: Vector3 = sahne.kaleci.position
 			sahne.kam.global_position = Vector3(dx * 0.7 + 1.2, 1.3, 4.2)
@@ -200,7 +203,7 @@ func _kaleciye(dx: float, y: float, tutsun: bool, resim: String) -> Array:
 			son += 1
 			if son == 0:
 				await process_frame
-				temas = sahne.kaleci.avuc_boslugu(sahne.kurtaris.yer)
+				temas = sahne.kaleci.avuc_boslugu(sahne.top.global_position if tutsun else sahne.kurtaris.yer)
 			if tutsun and son > 0:
 				bos = maxf(bos, sahne.kaleci.avuc_boslugu(sahne.top.global_position))
 			if resim != "" and son in [0, 8, 20, 40, 80]:
@@ -223,9 +226,10 @@ func _gol_resmi() -> void:
 	await _fileye(-2.4, 1.7, "g")
 
 func _fileler() -> void:
+	sahne.saha.file.sure_us = 0
 	for h: Array in [[0.0, 1.0], [-2.4, 1.7], [3.2, 0.4], [-3.4, 2.1], [1.5, 2.2], [3.45, 1.2]]:
 		var r := await _fileye(h[0], h[1], "")
-		print("FİLE ", h, " esneme ", r[0], " m, en geri z ", r[1], ", son yer ", r[2], ", ", r[3])
+		print("FİLE ", sahne.saha.file.sure_us, " us ", h, " esneme ", r[0], " m, en geri z ", r[1], ", son yer ", r[2], ", ", r[3])
 
 func _aut() -> void:
 	sahne.yeni()

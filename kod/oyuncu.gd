@@ -193,10 +193,14 @@ func _yerden_kaldir() -> void:
 	if en < 0.0:
 		_kay(Vector3(0, -en, 0))
 
+var alcak_kemik := ""
 func alcak() -> float:
 	var en := 9.0
 	for ad: String in _KALIN:
-		en = minf(en, (iskelet.global_transform * iskelet.get_bone_global_pose(iskelet.find_bone(ad)).origin).y - float(_KALIN[ad]))
+		var y := (iskelet.global_transform * iskelet.get_bone_global_pose(iskelet.find_bone(ad)).origin).y - float(_KALIN[ad])
+		if y < en:
+			en = y
+			alcak_kemik = ad
 	return en
 
 ## Top kaleciye geçer: önce yakaladığı yerde, sonra göğsüne çeker
