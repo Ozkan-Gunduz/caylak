@@ -1,0 +1,305 @@
+{
+ "pozisyonlar": {
+  "hucum": {
+   "y": [
+    "Ceza sahası önünde topla buluştun.",
+    "Savunma dengesiz, top sende!",
+    "Seken top önüne düştü."
+   ],
+   "b": "Şut da atabilirsin, pas da verebilirsin."
+  },
+  "vole": {
+   "y": [
+    "Kanattan orta geliyor, arka direktesin!",
+    "Korner havada, top sana doğru süzülüyor!"
+   ],
+   "b": "Halkalar birleşince vur."
+  },
+  "pen": {
+   "y": [
+    "Ceza sahasında düşürüldün. Penaltı! Topu sen aldın."
+   ],
+   "b": "Kaleciyle baş başasın."
+  },
+  "frikik": {
+   "y": [
+    "Tehlikeli bölgede faul. Hoca seni işaret ediyor."
+   ],
+   "b": "Barajın açık tarafını bul."
+  },
+  "ara": {
+   "y": [
+    "Orta sahada başını kaldırdın, forvet koşu yapıyor!",
+    "Kontra! Arkadaşın savunmanın arasına daldı."
+   ],
+   "b": "Koşu yoluna bırak."
+  },
+  "orta": {
+   "y": [
+    "Çizgiye indin, içeride iki kişi bekliyor."
+   ],
+   "b": "Havadan ortala; top çizginin bittiği yere düşer."
+  },
+  "kos": {
+   "y": [
+    "Orta yuvarlaktan topu kaptın, önünde savunma var.",
+    "Kontra! Boş alana daldın, savunmacı karşında."
+   ],
+   "b": "Aldatmalara kanma. Halka yeşile dönünce boş tarafa kaydır."
+  },
+  "kk": {},
+  "kes": {
+   "y": [
+    "Rakip orta sahada pas arıyor, koridor senin.",
+    "Kontra yiyorsunuz, pas arasına girmelisin!"
+   ],
+   "b": "Rakibin döndüğü yöne kay."
+  },
+  "mud": {
+   "y": [
+    "Rakip forvet üstüne geliyor, son adamsın!",
+    "Kanat oyuncusu seninle bire bir kaldı."
+   ],
+   "b": "Top ayağından açılınca dokun."
+  }
+ },
+ "driller": [
+  {
+   "id": "kose",
+   "oz": "sut",
+   "ad": "Cam avcısı",
+   "k": "Köşedeki camları kır",
+   "n": "Önce basılı tut, bar yeşildeyken bırak. Sonra parmağını cama götür, halka daralınca bırak."
+  },
+  {
+   "id": "vole",
+   "oz": "sut",
+   "ad": "Gelişine",
+   "k": "Topu bekletmeden vur",
+   "n": "Top gelirken iki halka birleştiği anda dokun. Sonra zaman yavaşlar, kalede vuracağın yeri göster."
+  },
+  {
+   "id": "penalti",
+   "oz": "sut",
+   "ad": "Penaltı noktası",
+   "k": "Kaleciyle baş başa",
+   "n": "Basılı tut, yeşilde bırak, sonra köşeni seç. Kaleci bir tarafı seçer: doğru tahmin ederse yeşil bile kurtarılabilir."
+  },
+  {
+   "id": "kapi",
+   "oz": "pas",
+   "ad": "Huni kapısı",
+   "k": "Pası hareketli kapıdan geçir",
+   "n": "Top önce iki huninin arasından geçmeli, sonra arkadaşına ulaşmalı."
+  },
+  {
+   "id": "rondo",
+   "oz": "pas",
+   "ad": "Rondo",
+   "k": "Ortadakilere kaptırma",
+   "n": "Çemberde sen de varsın. Süre kısa: ortadaki savunmacıların arasından boş arkadaşını bul."
+  },
+  {
+   "id": "orta",
+   "oz": "pas",
+   "ad": "Kanat ortası",
+   "k": "Koşan forvetin kafasına indir",
+   "n": "Havadan seçili: top çizginin bittiği noktaya düşer. Forvetin koştuğu yere, savunmacının üstünden aşır."
+  },
+  {
+   "id": "frikik",
+   "oz": "tek",
+   "ad": "Frikik",
+   "k": "Barajı geç",
+   "n": "Barajın açık bıraktığı tarafı bul. Falso yeteneğini açınca toptan başlayıp kavisli çizerek barajı dolaşır, Aşırtma ile üstünden geçersin."
+  },
+  {
+   "id": "kontrol",
+   "oz": "tek",
+   "ad": "İlk kontrol",
+   "k": "Rakipten uzağa dön",
+   "n": "Top halkaya girince rakibin geldiği yönün tersine kaydır. Erken ya da geç kalırsan top açılır.",
+   "ip": "Rakibin tersine kaydır"
+  },
+  {
+   "id": "slalom",
+   "oz": "hiz",
+   "ad": "Slalom",
+   "k": "Tam gaz huni kapıları",
+   "n": "Parmağını sağa sola sürükle. Hem sen hem top her kapının içinden geçmeli.",
+   "ip": "Sağa sola sürükle"
+  },
+  {
+   "id": "kacis",
+   "oz": "hiz",
+   "ad": "Bire bir",
+   "k": "Savunmacıyı ters ayakta bırak",
+   "n": "Savunmacı sağa sola aldatır, bekle. Hamle yaptığı an halkası yeşile döner: o an diğer tarafa kaydır. Erken kaçarsan seni takip eder.",
+   "ip": "Halka yeşile dönünce boş tarafa kaydır"
+  },
+  {
+   "id": "ara",
+   "oz": "gor",
+   "ad": "Ara pası",
+   "k": "Savunmanın arkasına bırak",
+   "n": "Arkadaşın kesik çizgi boyunca koşuyor. Topu ayağına değil, sarı çizginin arkasında olacağı yere bırak."
+  },
+  {
+   "id": "bos",
+   "oz": "gor",
+   "ad": "Boş adam",
+   "k": "Bir bakışta gör, aklında tut",
+   "n": "Savunmacılar kısa süre görünür, sonra kaybolur. Gücü ayarla, sonra marke edilmeyen arkadaşının yerine dokun."
+  },
+  {
+   "id": "arasi",
+   "oz": "sav",
+   "ad": "Pas arası",
+   "k": "Vücudu oku, koridoru kapat",
+   "n": "Rakibin döndüğü yöne bak ve parmağını sürükleyip o pas çizgisine kay. İleri seviyede vücut çalımı atar.",
+   "ip": "Sürükleyerek koridora kay"
+  },
+  {
+   "id": "mud",
+   "oz": "sav",
+   "ad": "Temiz müdahale",
+   "k": "Top açılınca gir",
+   "n": "Rakip yarım dairene girince bekle. Top ayağından açıldığı anda dokun; ayağındayken girersen faul.",
+   "ip": "Top açılınca dokun"
+  }
+ ],
+ "olaylar": [
+  [
+   "Maçtan sonra yerel gazeteci mikrofon uzattı: \"Bugünkü oyunun sırrı ne?\"",
+   [
+    [
+     "Takım arkadaşlarım",
+     {
+      "takim": 5
+     }
+    ],
+    [
+     "Çok çalışıyorum, hocam sağ olsun",
+     {
+      "hoca": 5
+     }
+    ],
+    [
+     "Taraftar için oynuyorum",
+     {
+      "taraftar": 5
+     }
+    ]
+   ]
+  ],
+  [
+   "Kaptan akşam çorbaya çağırıyor.",
+   [
+    [
+     "Giderim",
+     {
+      "takim": 7,
+      "en": -8
+     }
+    ],
+    [
+     "Erken yatacağım",
+     {
+      "hoca": 3,
+      "en": 8
+     }
+    ]
+   ]
+  ],
+  [
+   "Mahalleden çocuklar seni maça çağırdı.",
+   [
+    [
+     "Yarım saat oynarım",
+     {
+      "taraftar": 7,
+      "en": -10
+     }
+    ],
+    [
+     "Dinlenmem lazım",
+     {
+      "en": 6
+     }
+    ]
+   ]
+  ],
+  [
+   "Hoca ekstra çalışmaya kalmanı istedi.",
+   [
+    [
+     "Kalırım",
+     {
+      "hoca": 7,
+      "en": -12
+     }
+    ],
+    [
+     "Bugün olmaz hocam",
+     {
+      "hoca": -4,
+      "en": 5
+     }
+    ]
+   ]
+  ],
+  [
+   "Malzemeci formaları tek başına taşıyor.",
+   [
+    [
+     "Yardım ederim",
+     {
+      "takim": 5,
+      "en": -3
+     }
+    ],
+    [
+     "Görmezden gelirim",
+     {
+      "takim": -3
+     }
+    ]
+   ]
+  ],
+  [
+   "Bir taraftar sosyal medyada seni eleştirdi.",
+   [
+    [
+     "Nazikçe cevap yazarım",
+     {
+      "taraftar": 4
+     }
+    ],
+    [
+     "Sahada cevap veririm",
+     {
+      "hoca": 2,
+      "taraftar": 1
+     }
+    ],
+    [
+     "Sert çıkarım",
+     {
+      "taraftar": -6,
+      "takim": 1
+     }
+    ]
+   ]
+  ]
+ ],
+ "laflar": [
+  "Top orta sahada dönüyor.",
+  "Hoca kenarda ceketini çıkardı.",
+  "Tribünden davul sesi geliyor.",
+  "Çaycı topun önünden geçti, oyun durdu.",
+  "Kaleci degajmanı apartman balkonuna attı.",
+  "Sert müdahale, hakem devam dedi.",
+  "Rüzgâr topu taşıyor.",
+  "Taç atışı, herkes elini kaldırdı."
+ ]
+}

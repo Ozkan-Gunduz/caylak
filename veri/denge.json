@@ -1,0 +1,282 @@
+{
+ "birim_metre": 0.6906077348066298,
+ "klipler": {
+  "kos": {
+   "sure": 0.7333,
+   "dongu": true,
+   "hiz": 3.5652
+  },
+  "tempo": {
+   "sure": 0.8,
+   "dongu": true,
+   "hiz": 2.8181
+  },
+  "yuru": {
+   "sure": 1.1167,
+   "dongu": true,
+   "hiz": 1.4795
+  },
+  "dur": {
+   "sure": 4.65,
+   "dongu": true,
+   "hiz": 0
+  },
+  "hazir": {
+   "sure": 2.2,
+   "dongu": true,
+   "hiz": 0
+  },
+  "bekle": {
+   "sure": 2.2,
+   "dongu": true,
+   "hiz": 0
+  },
+  "sav": {
+   "sure": 2.2,
+   "dongu": true,
+   "hiz": 0
+  },
+  "yan": {
+   "sure": 0.4667,
+   "dongu": true,
+   "hiz": 2.7252
+  },
+  "sut": {
+   "sure": 1.825,
+   "dongu": false,
+   "hiz": 0,
+   "temas": 0.8333,
+   "ax": -0.5615,
+   "az": 0.1741
+  },
+  "pas": {
+   "sure": 1.575,
+   "dongu": false,
+   "hiz": 0,
+   "temas": 0.8333,
+   "ax": -0.665,
+   "az": 0.1856
+  },
+  "ucak": {
+   "sure": 0.8,
+   "dongu": true,
+   "hiz": 2.8181
+  },
+  "yumruk": {
+   "sure": 0.8,
+   "dongu": true,
+   "hiz": 2.8181
+  },
+  "zipla": {
+   "sure": 1.425,
+   "dongu": true,
+   "hiz": 0
+  },
+  "capraz": {
+   "sure": 4.65,
+   "dongu": true,
+   "hiz": 0
+  },
+  "uzgun": {
+   "sure": 4.65,
+   "dongu": true,
+   "hiz": 0
+  },
+  "dalis": {
+   "sure": 2.25,
+   "dongu": false,
+   "hiz": 0,
+   "temas": 0.36,
+   "el": [
+    1.467,
+    1.409,
+    0.088
+   ]
+  },
+  "dalisA": {
+   "sure": 2.25,
+   "dongu": false,
+   "hiz": 0,
+   "temas": 0.34,
+   "el": [
+    1.517,
+    0.315,
+    0.194
+   ]
+  },
+  "cok": {
+   "sure": 1.5,
+   "dongu": false,
+   "hiz": 0,
+   "temas": 0.25,
+   "el": [
+    -0.002,
+    0.223,
+    0.63
+   ]
+  },
+  "gogus": {
+   "sure": 1.4,
+   "dongu": false,
+   "hiz": 0,
+   "temas": 0.23,
+   "el": [
+    -0.001,
+    1.183,
+    0.769
+   ]
+  },
+  "uzan": {
+   "sure": 1.4,
+   "dongu": false,
+   "hiz": 0,
+   "temas": 0.36,
+   "el": [
+    0.0,
+    2.313,
+    0.159
+   ]
+  },
+  "kayma": {
+   "sure": 0.95,
+   "dongu": false,
+   "hiz": 0
+  }
+ },
+ "ligler": [
+  "Amatör Küme",
+  "Bölge Ligi",
+  "Gümüş Lig",
+  "Altın Lig",
+  "Zirve Ligi"
+ ],
+ "ozellikler": {
+  "sut": "Şut",
+  "pas": "Pas",
+  "tek": "Teknik",
+  "hiz": "Hız",
+  "gor": "Görüş",
+  "sav": "Savunma"
+ },
+ "yetenekler": {
+  "falso": {
+   "ad": "Falso",
+   "ozellik": "tek",
+   "esik": 42,
+   "seviye": 3,
+   "aciklama": "Hedefe kavisli çizince top falso alır. Her seviye kavisi büyütür."
+  },
+  "plase": {
+   "ad": "Plase",
+   "ozellik": "sut",
+   "esik": 46,
+   "seviye": 3,
+   "aciklama": "Nişan halkan daralır, köşeyi daha rahat bulursun."
+  },
+  "sert": {
+   "ad": "Sert şut",
+   "ozellik": "sut",
+   "esik": 42,
+   "seviye": 3,
+   "aciklama": "Şutların hızlanır, kaleciye daha az süre kalır."
+  },
+  "asir": {
+   "ad": "Aşırtma",
+   "ozellik": "tek",
+   "esik": 48,
+   "seviye": 2,
+   "aciklama": "Havadan şutla kaleciyi ya da barajı aşırırsın."
+  },
+  "vole": {
+   "ad": "Vole ustası",
+   "ozellik": "sut",
+   "esik": 52,
+   "seviye": 2,
+   "aciklama": "Gelen topta zamanlama aralığın genişler."
+  },
+  "firsat": {
+   "ad": "Fırsatçı",
+   "ozellik": "gor",
+   "esik": 38,
+   "seviye": 2,
+   "aciklama": "Dönen toplara daha çabuk gider, vurmak için daha çok süre bulursun."
+  },
+  "mimar": {
+   "ad": "Oyun kurucu",
+   "ozellik": "pas",
+   "esik": 42,
+   "seviye": 3,
+   "aciklama": "Pas verirken nişan halkan daralır."
+  },
+  "calim": {
+   "ad": "Çalım ustası",
+   "ozellik": "hiz",
+   "esik": 44,
+   "seviye": 3,
+   "aciklama": "Savunmacı hamle yaptığında tepki süren uzar."
+  },
+  "ciger": {
+   "ad": "Demir ciğer",
+   "ozellik": "hiz",
+   "esik": 40,
+   "seviye": 3,
+   "aciklama": "Maçta daha az yorulursun."
+  },
+  "kesici": {
+   "ad": "Top avcısı",
+   "ozellik": "sav",
+   "esik": 42,
+   "seviye": 2,
+   "aciklama": "Pas arasında ve müdahalede daha erken yetişirsin."
+  }
+ },
+ "yetenek_seviye_artisi": 12,
+ "yetenek_puani": {
+  "ilk": 100,
+  "artis": 25
+ },
+ "rol_agirliklari": {
+  "fv": {
+   "hucum": 5,
+   "vole": 3,
+   "pen": 0.5,
+   "kos": 2.4,
+   "ara": 2,
+   "frikik": 1
+  },
+  "os": {
+   "hucum": 3,
+   "ara": 4,
+   "orta": 1.2,
+   "frikik": 1.5,
+   "kes": 2,
+   "kos": 2
+  },
+  "df": {
+   "kes": 4,
+   "mud": 5,
+   "vole": 1.5,
+   "ara": 1.5,
+   "frikik": 1,
+   "orta": 0.6
+  }
+ },
+ "hafta": {
+  "idman_hakki": 3,
+  "idman_enerji": 16,
+  "dinlen_enerji": 14,
+  "mac_enerji": 30,
+  "hafta_yenilenme": 42,
+  "yedek_sinir": 30,
+  "bitik_sinir": 32
+ },
+ "puan": {
+  "baslangic": 5.9,
+  "gol": 0.85,
+  "asist": 0.7,
+  "pas": 0.12,
+  "kurtaris": -0.1,
+  "direk": 0,
+  "kacan": -0.35
+ }
+}

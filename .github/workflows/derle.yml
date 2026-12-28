@@ -1,0 +1,81 @@
+name: Derle ve yayınla
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: derle
+  cancel-in-progress: true
+env:
+  GODOT: 4.7.2-stable
+jobs:
+  derle:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        id: onbellek
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT }}
+      - name: Godot indir
+        if: steps.onbellek.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd ~/godot
+          U=https://github.com/godotengine/godot/releases/download/$GODOT
+          curl -fsSLO $U/Godot_v${GODOT}_linux.x86_64.zip
+          curl -fsSLO $U/Godot_v${GODOT}_export_templates.tpz
+          curl -fsSLO $U/SHA512-SUMS.txt
+          grep -E "Godot_v${GODOT}_(linux.x86_64.zip|export_templates.tpz)$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q Godot_v${GODOT}_linux.x86_64.zip && mv Godot_v${GODOT}_linux.x86_64 godot
+          unzip -q -j Godot_v${GODOT}_export_templates.tpz 'templates/web_nothreads_*' templates/version.txt -d sablon
+          rm -f *.zip *.tpz
+      - name: Kur
+        run: |
+          V=$(cat ~/godot/sablon/version.txt)
+          mkdir -p ~/.local/share/godot/export_templates/$V
+          cp ~/godot/sablon/* ~/.local/share/godot/export_templates/$V/
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0
+          mkdir -p build/web build/rapor && touch build/.gdignore
+      - name: İçe aktar
+        run: ~/godot/godot --headless --path . --import 2>&1 | tee build/rapor/1_ice_aktar.txt
+      - name: Denge testi
+        run: |
+          set -o pipefail
+          ~/godot/godot --headless --path . -s res://test/kurallar_testi.gd 2>&1 | tee build/rapor/2_kurallar.txt
+      - name: Oynat, say
+        if: always()
+        continue-on-error: true
+        run: timeout 600 ~/godot/godot --headless --path . --fixed-fps 60 -s res://test/oynat.gd -- 200 2>&1 | tee build/rapor/3_oynat.txt
+      - name: Oynat, resim çek
+        if: always()
+        continue-on-error: true
+        run: timeout 900 xvfb-run -a -s "-screen 0 800x1000x24" ~/godot/godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 390x844 --fixed-fps 60 -s res://test/oynat.gd -- resim 2>&1 | tee build/rapor/4_resim.txt
+      - name: Web çıktısı
+        run: |
+          set -o pipefail
+          ~/godot/godot --headless --path . --export-release Web build/web/index.html 2>&1 | tee build/rapor/5_web.txt
+          test -s build/web/index.wasm && test -s build/web/index.pck
+      - name: Raporu "rapor" dalına koy
+        if: always()
+        run: |
+          mkdir -p /tmp/r && cp -r build/rapor /tmp/r/ && cp -r build/kareler /tmp/r/ 2>/dev/null || true
+          cd /tmp/r && git init -q -b rapor && git add -A
+          git -c user.name=derle -c user.email=derle@users.noreply.github.com commit -qm "Rapor ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" rapor
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+  yayinla:
+    needs: derle
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
