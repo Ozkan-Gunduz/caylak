@@ -17,5 +17,7 @@ void fragment() {
 	float f = fwidth(kenar);
 	ALBEDO = vec3(0.92);
 	ROUGHNESS = 0.9;
-	ALPHA = smoothstep(0.44 - f, 0.44 + f, kenar) * 0.75;
+	// uzakta ipler pikselden ince: desen yerine ortalama örtücülük, titreşim olmaz
+	float ip = smoothstep(0.455 - f, 0.455 + f, kenar);
+	ALPHA = mix(ip * 0.8, 0.13, smoothstep(0.12, 0.42, f));
 }

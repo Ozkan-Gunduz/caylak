@@ -17,9 +17,9 @@ float gur(vec2 p) {
 void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
 	vec2 p = w.xz;
-	float serit = step(0.5, fract(p.y / 11.0));
-	vec3 c = mix(vec3(0.045, 0.16, 0.045), vec3(0.065, 0.215, 0.055), serit);
-	c *= 0.72 + 0.35 * gur(p * 1.3) + 0.25 * gur(p * 38.0) * (1.0 - smoothstep(0.01, 0.06, fwidth(p.y)));
+	float serit = step(0.5, fract(p.y / 5.5));
+	vec3 c = mix(vec3(0.060, 0.150, 0.050), vec3(0.082, 0.195, 0.062), serit);
+	c *= 0.88 + 0.12 * gur(p * 0.9) + 0.12 * gur(p * 7.0) + 0.22 * gur(p * 38.0) * (1.0 - smoothstep(0.01, 0.06, fwidth(p.y)));
 	float k = kutu(p, vec2(-20.16, 0.0), vec2(20.16, 16.5), 0.06);
 	k = max(k, kutu(p, vec2(-9.16, 0.0), vec2(9.16, 5.5), 0.06));
 	k = max(k, kutu(p, vec2(-34.0, 0.0), vec2(34.0, 105.0), 0.06));

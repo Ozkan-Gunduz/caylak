@@ -3,6 +3,7 @@ extends SceneTree
 ## Resimli: godot --rendering-method gl_compatibility --fixed-fps 60 -s res://test/oynat.gd -- resim
 ## Sayım:   godot --headless --fixed-fps 60 -s res://test/oynat.gd -- 200
 var sahne: Node
+var dokum := {}
 var klasor := "res://build/kareler"
 
 func _initialize() -> void:
@@ -22,7 +23,7 @@ func _basla() -> void:
 		var n := int(a[0]) if a.size() > 0 else 100
 		for i in n:
 			await _vurus(i, false)
-		print("SONUÇ: ", sahne.atis, " şut, ", sahne.gol, " gol")
+		print("SONUÇ: ", sahne.atis, " şut, ", sahne.gol, " gol  ", dokum)
 	quit(0)
 
 func _bekle(n: int) -> void:
@@ -44,7 +45,7 @@ func _vurus(i: int, resim: bool) -> void:
 		await _kare("%d_2_guc" % i)
 	sahne._birak()
 	await _bekle(12)
-	var x: float = [2.6, -2.9, 1.2, -0.6][i % 4]
+	var x: float = [2.6, -2.9, 2.2, -2.4][i % 4] if resim else -signf(sahne.savunmaci.position.x - sahne.top_yeri.x * 0.55) * randf_range(1.6, 3.0)
 	var y: float = [0.5, 1.7, 0.9, 1.2][i % 4]
 	sahne.parmak = sahne.kam.unproject_position(Vector3(x, y, 0))
 	sahne._bas()
@@ -63,6 +64,8 @@ func _vurus(i: int, resim: bool) -> void:
 			await _kare("%d_4_temas" % i)
 		if resim and sahne.hal != sahne.Hal.VURUS and g % 9 == 0 and g < 100:
 			await _kare("%d_5_ucus_%03d" % [i, g])
+	var ad := "%s/%s" % [["kırmızı", "sarı", "yeşil"][sahne.kal], sahne.yazi]
+	dokum[ad] = int(dokum.get(ad, 0)) + 1
 	if g >= 420:
 		push_error("Vuruş %d sonuçlanmadı, hal %d" % [i, sahne.hal])
 	if resim:

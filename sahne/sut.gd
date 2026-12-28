@@ -98,9 +98,8 @@ func _top_kur() -> void:
 	var k := SphereMesh.new()
 	k.radius = TOP_R
 	k.height = TOP_R * 2.0
-	var y := StandardMaterial3D.new()
-	y.albedo_color = Color(0.94, 0.94, 0.92)
-	y.roughness = 0.4
+	var y := ShaderMaterial.new()
+	y.shader = preload("res://kod/top.gdshader")
 	k.material = y
 	m.mesh = k
 	top.add_child(m)
@@ -132,7 +131,7 @@ func yeni() -> void:
 	kaleci.oynat("hazir", 0.0)
 	# bir savunmacı şut açısının kenarında durur
 	var yan := -signf(top_yeri.x) if absf(top_yeri.x) > 0.5 else 1.0
-	savunmaci.position = Vector3(top_yeri.x * 0.6 + yan * randf_range(1.0, 2.0), 0, top_yeri.z * 0.55)
+	savunmaci.position = Vector3(top_yeri.x * 0.6 + yan * randf_range(1.6, 2.8), 0, top_yeri.z * 0.55)
 	savunmaci.rotation.y = atan2(top_yeri.x - savunmaci.position.x, top_yeri.z - savunmaci.position.z)
 	savunmaci.surdur()
 	savunmaci.oynat("sav", 0.0)
@@ -151,11 +150,13 @@ func _oyuncu_yerlestir(h: Vector3) -> void:
 	oyuncu.rotation.y = a
 	oyuncu.position = Vector3(top_yeri.x - (cos(a) * ax + sin(a) * az), 0, top_yeri.z - (-sin(a) * ax + cos(a) * az))
 
+## Kamera topun arkasında, top ile kale arasındaki doğrunun üstünde: ikisi de hep kadrajda
 func _kamera_kur() -> void:
-	var geri := 7.0
-	kam.position = Vector3(top_yeri.x * 1.12, 3.4, top_yeri.z + geri)
-	kam.look_at(Vector3(top_yeri.x * 0.25, 0.9, 0))
-	kam.fov = rad_to_deg(2.0 * atan(5.0 / (top_yeri.z + geri)))
+	var d := Vector3(top_yeri.x, 0, top_yeri.z).normalized()
+	kam.position = Vector3(top_yeri.x, 0, top_yeri.z) + d * 6.6 + Vector3(0, 2.9, 0)
+	kam.look_at(Vector3(d.x * 1.2, 0.35, 0))
+	var uzak := Vector2(kam.position.x, kam.position.z).length()
+	kam.fov = rad_to_deg(2.0 * atan(4.7 / uzak))
 
 # ---------------------------------------------------------------- girdi
 

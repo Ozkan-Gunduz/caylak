@@ -20,8 +20,12 @@ func _isik() -> void:
 	c.background_color = Color("070d20")
 	c.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	c.ambient_light_color = Color("8fa6d8")
-	c.ambient_light_energy = 0.45
-	c.tonemap_mode = Environment.TONE_MAPPER_ACES
+	c.ambient_light_energy = 0.38
+	c.tonemap_mode = Environment.TONE_MAPPER_AGX
+	c.tonemap_exposure = 1.0
+	c.adjustment_enabled = true
+	c.adjustment_contrast = 1.08
+	c.adjustment_saturation = 1.12
 	c.glow_enabled = true
 	c.glow_intensity = 0.5
 	c.fog_enabled = true
@@ -30,7 +34,7 @@ func _isik() -> void:
 	var d := WorldEnvironment.new()
 	d.environment = c
 	add_child(d)
-	for a: Array in [[Vector3(-52, 38, 0), 1.7, true, Color("fff3dc")], [Vector3(-40, -140, 0), 0.7, false, Color("bcd0ff")]]:
+	for a: Array in [[Vector3(-55, 32, 0), 0.95, true, Color("fff3dc")], [Vector3(-35, -150, 0), 0.4, false, Color("bcd0ff")]]:
 		var l := DirectionalLight3D.new()
 		l.rotation_degrees = a[0]
 		l.light_energy = a[1]
@@ -135,40 +139,101 @@ func file_salla(yer: Vector3, hiz: float) -> void:
 	t.tween_method(f, 0.0, clampf(hiz * 0.03, 0.15, 0.7), 0.09).set_ease(Tween.EASE_OUT)
 	t.tween_method(f, clampf(hiz * 0.03, 0.15, 0.7), 0.0, 1.1).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
+func _kutu(boyut: Vector3, yer: Vector3, m: Material) -> void:
+	var b := MeshInstance3D.new()
+	var k := BoxMesh.new()
+	k.size = boyut
+	k.material = m
+	b.mesh = k
+	b.position = yer
+	b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(b)
+
+func _isikli(c: Color, guc: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(c.r * guc, c.g * guc, c.b * guc)
+	return m
+
 func _tribun() -> void:
-	var beton := StandardMaterial3D.new()
-	beton.albedo_color = Color("141c36")
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	var k := CapsuleMesh.new()
-	k.radius = 0.2
-	k.height = 0.95
-	k.radial_segments = 8
-	k.rings = 2
-	var km := StandardMaterial3D.new()
-	km.vertex_color_use_as_albedo = true
-	k.material = km
-	mm.mesh = k
-	const SIRA := 14
-	const EN := 90
-	mm.instance_count = SIRA * EN
-	var renk := [Color("ffcb1f"), Color("0d3a42"), Color("e8e4d8"), Color("7a2430"), Color("2b3350")]
+	const SIRA := 17
+	const EN := 104
+	const ARKA := -9.0
+	var beton := _isikli(Color("0c1329"), 1.0)
 	var r := RandomNumberGenerator.new()
 	r.seed = 18
+	# insanlar: gövde ve baş ayrı çoklu örgü. Işıksız; renk sıraya göre karartılır, göz sahada kalsın
+	var g := BoxMesh.new()
+	g.size = Vector3(0.44, 0.62, 0.26)
+	var b := SphereMesh.new()
+	b.radius = 0.13
+	b.height = 0.28
+	b.radial_segments = 8
+	b.rings = 4
+	var mm: Array[MultiMesh] = []
+	for ag: PrimitiveMesh in [g, b]:
+		var y := StandardMaterial3D.new()
+		y.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		y.vertex_color_use_as_albedo = true
+		ag.material = y
+		var m := MultiMesh.new()
+		m.transform_format = MultiMesh.TRANSFORM_3D
+		m.use_colors = true
+		m.mesh = ag
+		m.instance_count = SIRA * EN
+		mm.append(m)
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+	var renk := [Color("c89a1c"), Color("c89a1c"), Color("16414c"), Color("9c9a93"), Color("23304f"), Color("5a2630")]
+	var ten := [Color("b98564"), Color("9c6a4c"), Color("7c5138")]
 	for s in SIRA:
-		var b := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(62, 0.5, 0.9)
-		bm.material = beton
-		b.mesh = bm
-		b.position = Vector3(0, 1.2 + s * 0.5, -7.5 - s * 0.9)
-		add_child(b)
+		var y0 := 1.5 + s * 0.48
+		var z0 := ARKA - s * 0.85
+		_kutu(Vector3(74, 0.48, 0.85), Vector3(0, y0 - 0.55, z0), beton)
+		var karar := lerpf(0.42, 0.16, float(s) / SIRA)
 		for e in EN:
-			var y := Vector3((e - EN / 2.0) * 0.66 + r.randf_range(-0.1, 0.1), 1.9 + s * 0.5 + r.randf_range(-0.08, 0.08), -7.5 - s * 0.9)
 			var i := s * EN + e
-			mm.set_instance_transform(i, Transform3D(Basis(), y))
-			mm.set_instance_color(i, (renk[r.randi() % renk.size()] as Color) * r.randf_range(0.6, 1.0))
-	var mi := MultiMeshInstance3D.new()
-	mi.multimesh = mm
-	add_child(mi)
+			var x := (e - EN / 2.0) * 0.62 + r.randf_range(-0.12, 0.12)
+			var h := r.randf_range(-0.1, 0.12)
+			var dolu := r.randf() < 0.93
+			var o := Basis().scaled(Vector3.ONE * (1.0 if dolu else 0.001)).rotated(Vector3.UP, r.randf_range(-0.4, 0.4))
+			mm[0].set_instance_transform(i, Transform3D(o, Vector3(x, y0 + h, z0)))
+			mm[1].set_instance_transform(i, Transform3D(o, Vector3(x + r.randf_range(-0.03, 0.03), y0 + h + 0.45, z0 + 0.03)))
+			var k := karar * r.randf_range(0.6, 1.15)
+			var a: Color = renk[r.randi() % renk.size()]
+			var t: Color = ten[r.randi() % ten.size()]
+			mm[0].set_instance_color(i, Color(a.r * k, a.g * k, a.b * k))
+			mm[1].set_instance_color(i, Color(t.r * k, t.g * k, t.b * k))
+	# saha kenarı ışıklı reklam panoları (uydurma markalar)
+	_kutu(Vector3(74, 0.95, 0.15), Vector3(0, 0.48, ARKA + 1.6), _isikli(Color("0a1230"), 1.0))
+	_kutu(Vector3(74, 0.05, 0.17), Vector3(0, 0.98, ARKA + 1.6), _isikli(Color("ffcb1f"), 1.3))
+	var f := FontVariation.new()
+	f.base_font = load("res://varlik/baslik.ttf")
+	f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 900}
+	var marka := ["ÇAYLAK", "GÜNEŞ FIRINI", "MERKEZ LASTİK", "KUZEY ÇAY", "DEMİR YAPI"]
+	for i in 11:
+		var l := Label3D.new()
+		l.text = marka[i % marka.size()]
+		l.font = f
+		l.font_size = 96
+		l.pixel_size = 0.0068
+		l.outline_size = 0
+		l.modulate = Color("ffcb1f") if i % 2 == 0 else Color("dfe6ff")
+		l.position = Vector3((i - 5) * 5.4, 0.46, ARKA + 1.69)
+		add_child(l)
+	# çatı ve projektörler
+	var ust := 1.5 + SIRA * 0.48
+	_kutu(Vector3(78, 0.5, 12), Vector3(0, ust + 4.4, ARKA - SIRA * 0.85 + 4.0), _isikli(Color("060a18"), 1.0))
+	for i in 9:
+		_kutu(Vector3(3.6, 0.42, 0.2), Vector3((i - 4) * 6.2, ust + 4.0, ARKA - SIRA * 0.85 + 10.0), _isikli(Color("fff4dc"), 2.6))
+	var gok := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(260, 90)
+	var gm := ShaderMaterial.new()
+	gm.shader = preload("res://kod/gok.gdshader")
+	q.material = gm
+	gok.mesh = q
+	gok.position = Vector3(0, 40, -45)
+	add_child(gok)

@@ -6,7 +6,7 @@ Sahibi Türkçe konuşur, kısa cevap ister. Kod adları Türkçe.
 ## Durum
 - `varlik/oyuncu.glb`: okunup çizdirildi, doğru.
 - `kod/kurallar.gd`: formüller web sürümünden ölçülen 238 değerle birebir (Python'a çevrilerek sınandı).
-- `sahne/sut.gd`, `kod/oyuncu.gd`, `kod/saha.gd`, shader'lar: **Godot'da hiç çalıştırılmadı.** Yazıldığı yerde Godot yoktu. İlk iş çalıştırıp hataları gidermek.
+- `sahne/sut.gd` ve sahne kodu: 4.7.2 ile GitHub Actions üstünde çalışıyor. iOS uygulaması olarak cihazda denenmedi.
 
 ## Otomatik derleme
 Her push GitHub Actions ile derlenir (`.github/workflows/derle.yml`), web sürümü GitHub Pages'e çıkar. Hata kayıtları ve ekran görüntüleri `rapor` dalına yazılır. Web sürümü Compatibility çizimi kullanır; iOS görüntüsü daha iyidir.
@@ -62,4 +62,4 @@ Topun uçuşu ve kalecinin kararı fizik motoruna bağlı değil, `kurallar.gd` 
 - `varlik/oyuncu.glb`: tek gövde, 16 kemik, 21 hareket, 3 saç (`sac0..2`), yüzeyler: ten, kumas, krampon, sac, goz. Forma değiştirmek için `forma_*.png` ile doku değişir. Kaleci klipleri +x yönüne uçar, ters yön için aynala.
 
 ## Bilinen eksikler
-Herkesin yüzü aynı. Tribün basit. Ses yok. Top düz beyaz.
+Herkesin yüzü aynı. Tribün basit. Ses yok. 
