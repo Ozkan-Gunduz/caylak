@@ -60,6 +60,12 @@ jobs:
           set -o pipefail
           ~/godot/godot --headless --path . --export-release Web build/web/index.html 2>&1 | tee build/rapor/5_web.txt
           test -s build/web/index.wasm && test -s build/web/index.pck
+      - name: Tarayıcıda dene
+        if: always()
+        continue-on-error: true
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright
+          timeout 300 /tmp/v/bin/python test/web.py 2>&1 | tee build/rapor/6_tarayici.txt
       - name: Raporu "rapor" dalına koy
         if: always()
         run: |
