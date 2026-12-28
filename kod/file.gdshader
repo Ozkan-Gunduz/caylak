@@ -32,14 +32,14 @@ float altigen(vec2 p) {
 	return 0.5 - max(g.x, dot(g, s * 0.5));
 }
 void fragment() {
-	const float GOZ = 0.135, IP = 0.0065;
+	const float GOZ = 0.165, IP = 0.0095;
 	float d = altigen(UV / GOZ) * GOZ;
 	float f = max(fwidth(UV.x), fwidth(UV.y));
-	float ip = clamp((IP - d) / f + 0.5, 0.0, 1.0) * min(1.0, 2.0 * IP / f + 0.25);
-	float orta = 0.17;
+	float ip = clamp((IP - d) / f + 0.5, 0.0, 1.0) * min(1.0, 2.0 * IP / f + 0.35);
+	float orta = 0.24;
 	// kıvrımlar ışığı farklı alır: levha değil kumaş gibi görünür
 	vec3 n = normalize(cross(dFdx(w), dFdy(w)));
-	float isik = 0.42 + 0.58 * pow(abs(dot(n, normalize(vec3(0.35, 0.62, 0.70)))), 1.5);
+	float isik = 0.30 + 0.95 * pow(abs(dot(n, normalize(vec3(0.45, 0.66, 0.60)))), 2.2);
 	ALBEDO = vec3(0.90, 0.94, 1.0) * isik;
-	ALPHA = mix(ip, orta, smoothstep(0.035, 0.08, f)) * (0.55 + 0.4 * isik);
+	ALPHA = mix(ip, orta, smoothstep(0.035, 0.08, f)) * clamp(0.55 + 0.5 * isik, 0.0, 1.0);
 }

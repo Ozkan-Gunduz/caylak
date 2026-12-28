@@ -45,6 +45,8 @@ var arayuz: Control
 var yaziF: Font
 var sarsinti := 0.0
 var gol_oldu := false
+var kam_gecis: Tween
+var kam_eski := []
 var atis := 0
 var gol := 0
 var direk := 0
@@ -174,6 +176,8 @@ func _oyuncu_yerlestir(h: Vector3) -> void:
 
 ## Kamera topun arkasında, top ile kale arasındaki doğrunun üstünde: ikisi de hep kadrajda
 func _kamera_kur() -> void:
+	if kam_gecis:
+		kam_gecis.kill()
 	var d := Vector3(top_yeri.x, 0, top_yeri.z).normalized()
 	kam.position = Vector3(top_yeri.x, 0, top_yeri.z) + d * 6.6 + Vector3(0, 2.9, 0)
 	kam.look_at(Vector3(d.x * 1.2, 0.35, 0))
@@ -418,7 +422,8 @@ func _top_izle(dt: float) -> void:
 		gol_oldu = true
 		gol += 1
 		_yaz("GOL", Color("ffcb1f"))
-		top.linear_damp = 0.6
+		top.linear_damp = 0.9
+		_gol_kamerasi(p)
 		sarsinti = 0.25
 		Input.vibrate_handheld(60)
 		Engine.time_scale = 0.35
@@ -431,6 +436,23 @@ func _top_izle(dt: float) -> void:
 			oyuncu.oynat("uzgun", 0.45)
 			_yaz("AUT", Color.WHITE)
 		_bitir()
+
+## Golde kamera kalenin çaprazına iner, filenin esnemesi görünür; sonra sevinen oyuncuya döner
+func _gol_kamerasi(p: Vector3) -> void:
+	kam_eski = [kam.global_transform, kam.fov]
+	var s := -signf(p.x) if absf(p.x) > 0.4 else 1.0
+	var yer := Vector3(clampf(p.x + s * 4.4, -5.2, 5.2), 1.55, 4.3)
+	var b := Transform3D(Basis(), yer).looking_at(Vector3(p.x * 0.9, clampf(p.y, 0.7, 1.7), -1.4))
+	if kam_gecis:
+		kam_gecis.kill()
+	kam_gecis = create_tween().set_ignore_time_scale(true)
+	kam_gecis.tween_method(_kam_ara.bind(kam_eski[0], b, float(kam_eski[1]), 46.0), 0.0, 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	kam_gecis.tween_interval(1.5)
+	kam_gecis.tween_method(_kam_ara.bind(b, kam_eski[0], 46.0, float(kam_eski[1])), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+
+func _kam_ara(u: float, a: Transform3D, b: Transform3D, f0: float, f1: float) -> void:
+	kam.global_transform = a.interpolate_with(b, u)
+	kam.fov = lerpf(f0, f1, u)
 
 func _bitir() -> void:
 	hal = Hal.SONUC
