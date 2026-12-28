@@ -89,7 +89,7 @@ func _ready() -> void:
 	add_child(kam)
 	vitrin_isik = OmniLight3D.new()
 	vitrin_isik.light_color = Color("ffe9d2")
-	vitrin_isik.light_energy = 0.75
+	vitrin_isik.light_energy = 0.45
 	vitrin_isik.omni_range = 5.0
 	vitrin_isik.visible = false
 	add_child(vitrin_isik)
