@@ -31,6 +31,9 @@ var _uyanik := 0.0
 var _tek := false
 var _birik := 0.0
 var _n := Vector3.FORWARD
+var _icte := true                # top kalenin içinden mi değiyor
+var _onceki_z := 1.0
+var _temas_t := 9.0
 
 func _ready() -> void:
 	var m := SUT * SAT
@@ -58,7 +61,7 @@ func _ready() -> void:
 				if q >= 0 and not (_sabit[k] and _sabit[q]):
 					_ia.append(k)
 					_ib.append(q)
-					_il.append(_yer[k].distance_to(_yer[q]) * 1.002)
+					_il.append(_yer[k].distance_to(_yer[q]) * 1.045)
 	_p = _yer.duplicate()
 	_o = _yer.duplicate()
 	_resim = Image.create_empty(SUT, SAT, false, Image.FORMAT_RGBAF)
@@ -156,6 +159,13 @@ func _taban() -> void:
 		g.basis = Basis(x, y, x.cross(y))
 		add_child(g)
 
+## Sınama: duruş yerinden en çok uzaklaşan düğüm (m)
+func salinim() -> float:
+	var en := 0.0
+	for k in _p.size():
+		en = maxf(en, _p[k].distance_to(_yer[k]))
+	return en
+
 func sifirla() -> void:
 	en_derin = 0.0
 
@@ -164,7 +174,14 @@ func _physics_process(dt: float) -> void:
 		return
 	var p := top.global_position
 	var deger := false
-	if not top.freeze and p.z < 0.1 and p.z > -3.4 and absf(p.x) < X + 0.7 and p.y < Y + 0.4:
+	_temas_t += dt
+	# kale çizgisini nereden geçtiği, fileye hangi yüzünden değeceğini belirler
+	if p.z >= 0.0 or top.freeze:
+		_icte = absf(p.x) < X and p.y < Y
+	elif _onceki_z >= 0.0:
+		_icte = absf(p.x) < X and p.y < Y
+	_onceki_z = p.z
+	if not top.freeze and p.z < 0.1 and p.z > -4.0 and absf(p.x) < X + 1.3 and p.y < Y + 1.0:
 		deger = _topla(p, dt)
 	if not deger:
 		_mal.set_shader_parameter("top", Vector3(0, -50, 0))
@@ -209,18 +226,29 @@ func _topla(p: Vector3, dt: float) -> bool:
 		return false
 	n = n.normalized()
 	var derin := yuz / wt + TOP_R
-	if p.z > 0.0 or derin <= 0.0 or derin > 1.8:
+	if not _icte:
+		# dışarıdan: yüzey aynı, itme yönü ters
+		n = -n
+		derin = TOP_R - yuz / wt
+	if p.z > 0.0 or derin <= 0.0 or derin > (1.8 if _icte else 1.1):
 		return false
 	_n = n
 	var v := top.linear_velocity
 	var vn := v.dot(n)
 	# ilk santimler boşluk, sonra ipler hızla gerilir
-	var kuv := 200.0 * derin + 1700.0 * derin * derin
-	kuv += (12.0 if vn > 0.0 else 14.0) * vn * smoothstep(0.0, 0.25, derin)
+	if _temas_t > 0.35 and vn > 0.5:
+		# ilk değme: bütün file şutun hızıyla orantılı sarsılır
+		for k in _p.size():
+			if not _sabit[k]:
+				var d2 := _p[k].distance_squared_to(p)
+				_o[k] -= n * (vn * 0.050 * exp(-d2 * 0.30) / 60.0)
+	_temas_t = 0.0
+	var kuv := 70.0 * derin + 520.0 * derin * derin
+	kuv += (8.0 if vn > 0.0 else 16.0) * vn * smoothstep(0.0, 0.25, derin)
 	v -= n * maxf(kuv, 0.0) * dt if vn > 0.0 else n * maxf(kuv, -4.0) * dt
 	# file topu fırlatmaz, bırakır
-	if v.dot(n) < -2.8:
-		v += n * (-2.8 - v.dot(n)) * minf(1.0, 40.0 * dt)
+	if v.dot(n) < -1.8:
+		v += n * (-1.8 - v.dot(n)) * minf(1.0, 40.0 * dt)
 	# ip sürtünmesi
 	v -= (v - n * v.dot(n)) * minf(1.0, 2.0 * dt)
 	top.linear_velocity = v
@@ -228,14 +256,14 @@ func _topla(p: Vector3, dt: float) -> bool:
 	top.linear_damp = maxf(top.linear_damp, 2.8)
 	top.angular_velocity *= exp(-8.0 * dt)
 	en_derin = maxf(en_derin, derin)
-	_uyanik = 4.0
+	_uyanik = 5.0
 	_mal.set_shader_parameter("top", p)
 	_mal.set_shader_parameter("yon", n)
 	return true
 
 func _yuru(h: float, topp: Vector3) -> void:
-	var son := exp(-2.3 * h)
-	var don := 105.0 * h * h
+	var son := exp(-1.15 * h)
+	var don := 46.0 * h * h
 	var var_top := topp.y > -10.0
 	for k in _p.size():
 		if _sabit[k]:
@@ -255,7 +283,7 @@ func _yuru(h: float, topp: Vector3) -> void:
 			var f := u - _il[q]
 			# ip yalnız gerilince çeker, toplanınca hafifçe direnir
 			if f < 0.0:
-				f *= 0.22
+				f *= 0.10
 			if u < 1e-5:
 				continue
 			d *= f / u

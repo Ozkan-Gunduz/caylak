@@ -18,9 +18,11 @@ func _basla() -> void:
 	if a.size() > 0 and a[0] == "dar":
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(klasor))
 		var n := 0
-		for h: Array in [[0.0, 3.30, 0.5], [-6.0, 3.45, 1.0], [5.0, 3.50, 0.3], [0.0, -3.52, 1.8], [4.0, -3.40, 0.2]]:
-			await _dibine(h[0], h[1], h[2], "p%d" % n if n in [0, 1, 3] else "")
+		for h: Array in [[7.0, 4.15, 0.8], [-5.0, 3.60, 1.0], [3.0, -3.63, 0.5], [0.0, 3.45, 0.7], [-7.0, -4.2, 1.6], [6.0, 3.6, 1.2]]:
+			await _dibine(h[0], h[1], h[2], "p%d" % n if n < 4 else "")
 			n += 1
+		for hz: float in [9.0, 16.0, 24.0, 30.0]:
+			await _hizda(hz)
 	elif a.size() > 0 and a[0] == "resim":
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(klasor))
 		for i in 2:
@@ -253,11 +255,38 @@ func _dibine(x0: float, x: float, y: float, resim: String) -> void:
 			n = 0
 		if n >= 0:
 			n += 1
-			if n < 40 and n % 2 == 0 or n in [50, 70, 100]:
+			if n < 40 and n % 3 == 0 or n in [50, 70, 100]:
 				satir += " %d:(%.2f %.2f %.2f)" % [n, p.x, p.y, p.z]
 			if resim != "" and n in [3, 6, 9, 12, 15, 19, 24, 30, 40, 55, 75]:
 				await _kare("%s_%02d" % [resim, n])
 	print("   ", satir, "  ", sahne.yazi, " direk ", sahne.direk)
+
+## Aynı noktaya farklı hızda: file hıza göre mi oynuyor
+func _hizda(hz: float) -> void:
+	sahne.yeni()
+	await _bekle(30)
+	_bosalt()
+	sahne.top_yeri = Vector3(0, 0.11, 12)
+	sahne.kal = 2
+	sahne.birakilan = 0.8
+	sahne.hal = sahne.Hal.HEDEF
+	sahne._vur()
+	sahne.hedef = Vector3(-1.5, 1.2, 0)
+	sahne.uzunluk = Vector2(1.5, 12).length()
+	sahne.hiz = hz
+	sahne.zorla = 0
+	sahne.saha.file.sifirla()
+	var n := -1
+	var s := ""
+	for g in 300:
+		await process_frame
+		if n < 0 and sahne.saha.file.en_derin > 0.0:
+			n = 0
+		if n >= 0:
+			n += 1
+			if n in [4, 8, 14, 22, 32, 45, 60, 90, 130]:
+				s += " %d:%.2f" % [n, sahne.saha.file.salinim()]
+	print("HIZ ", hz, " esneme ", snappedf(sahne.saha.file.en_derin, 0.01), "  salınım", s, "  top ", sahne.top.global_position.snappedf(0.01), " ", sahne.yazi)
 
 func _gol_resmi() -> void:
 	await _fileye(-2.4, 1.7, "g")

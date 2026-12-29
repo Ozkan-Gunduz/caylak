@@ -65,7 +65,7 @@ var yaziF: Font
 var sarsinti := 0.0
 var gol_oldu := false
 var kam_gecis: Tween
-var kam_eski := []
+var gol_kam := {}
 var atis := 0
 var gol := 0
 var direk := 0
@@ -186,7 +186,6 @@ func yeni() -> void:
 	Engine.time_scale = 1.0
 	top_yeri = Vector3(randf_range(-9.0, 9.0) * B, TOP_R, (randf_range(21.0, 29.0) - 6.0) * B)
 	top.freeze = true
-	saha.dis_duvar(true)
 	top.linear_damp = 0.15
 	top.linear_velocity = Vector3.ZERO
 	top.angular_velocity = Vector3.ZERO
@@ -244,6 +243,7 @@ func _kamera_hedef(yer: Vector3, yakin := false) -> Array:
 	return [b, rad_to_deg(2.0 * atan(4.7 / Vector2(k.x, k.z).length()))]
 
 func _kamera_kur() -> void:
+	gol_kam = {}
 	if kam_gecis:
 		kam_gecis.kill()
 	var k := _kamera_hedef(top_yeri)
@@ -736,7 +736,6 @@ func _gol_mu(p: Vector3) -> bool:
 	_gol_kamerasi(p)
 	sarsinti = 0.25
 	Input.vibrate_handheld(60)
-	saha.dis_duvar(false)
 	oyuncu.oynat("yumruk", 0.3)
 	arkadas.oynat("yumruk", 0.35)
 	for o in rakipler:
@@ -744,18 +743,43 @@ func _gol_mu(p: Vector3) -> bool:
 	_bitir()
 	return true
 
-## Golde kamera kalenin çaprazına iner, filenin esnemesi görünür; sonra sevinen oyuncuya döner
+## Golde kamera kalenin çaprazına iner ve topu izler; kalecinin arkasında kalmayan açıyı seçer
 func _gol_kamerasi(p: Vector3) -> void:
-	kam_eski = [kam.global_transform, kam.fov]
-	var s := -signf(p.x) if absf(p.x) > 0.4 else 1.0
-	var yer := Vector3(clampf(p.x + s * 3.3, -4.6, 4.6), 1.35, 2.7)
-	var b := Transform3D(Basis(), yer).looking_at(Vector3(p.x + s * 0.35, clampf(p.y * 0.8, 0.75, 1.35), -1.5))
 	if kam_gecis:
 		kam_gecis.kill()
-	kam_gecis = create_tween().set_ignore_time_scale(true)
-	kam_gecis.tween_method(_kam_ara.bind(kam_eski[0], b, float(kam_eski[1]), 42.0), 0.0, 1.0, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	kam_gecis.tween_interval(1.25)
-	kam_gecis.tween_method(_kam_ara.bind(b, kam_eski[0], 42.0, float(kam_eski[1])), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	var v := top.linear_velocity
+	var varis := Vector3(clampf(p.x + v.x * 0.12, -3.3, 3.3), clampf(p.y, 0.5, 1.6), -1.4)
+	var s := -signf(varis.x) if absf(varis.x) > 0.4 else 1.0
+	var en := -1e9
+	var yer := Vector3.ZERO
+	for a: Array in [[3.3, 1.35, 2.7, 0.5], [-3.3, 1.35, 2.7, 0.35], [2.4, 2.5, 3.3, 0.3], [-2.4, 2.5, 3.3, 0.2], [1.0, 3.2, 3.6, 0.0], [-1.0, 3.2, 3.6, 0.0]]:
+		var y := Vector3(clampf(varis.x + s * float(a[0]), -5.4, 5.4), a[1], a[2])
+		var bos := 9.0
+		for o: Oyuncu in [kaleci, savunmaci, savunmaci2]:
+			for k: String in ["kafa", "gogus", "kalca", "ayL", "ayR", "elL", "elR"]:
+				var n := o.iskelet.global_transform * o.iskelet.get_bone_global_pose(o.iskelet.find_bone(k)).origin
+				bos = minf(bos, n.distance_to(Geometry3D.get_closest_point_to_segment(n, y, varis)))
+		# 1.2 m'den fazlası fark etmez; açıların kendi sırası (a[3]) belirler
+		var puan := minf(bos, 1.2) * 2.0 + float(a[3])
+		if puan > en:
+			en = puan
+			yer = y
+	gol_kam = {t = 0.0, yer = yer, bas = kam.global_transform, f0 = kam.fov, bak = varis}
+
+func _gol_kam_isle(dt: float) -> void:
+	gol_kam.t += dt
+	var u: float = gol_kam.t
+	var p := top.global_position
+	var h := Vector3(clampf(p.x, -3.5, 3.5), clampf(p.y, 0.55, 1.7), clampf(p.z, -2.0, -0.8))
+	gol_kam.bak = (gol_kam.bak as Vector3).lerp(h, 1.0 - exp(-9.0 * dt))
+	var b := Transform3D(Basis(), gol_kam.yer).looking_at(gol_kam.bak)
+	var g := 1.0 - pow(1.0 - clampf(u / 0.30, 0.0, 1.0), 3.0)
+	if u < 1.7:
+		_kam_ara(g, gol_kam.bas, b, gol_kam.f0, 42.0)
+	else:
+		_kam_ara(smoothstep(1.7, 2.35, u), b, gol_kam.bas, 42.0, gol_kam.f0)
+		if u > 2.35:
+			gol_kam = {}
 
 func _kam_ara(u: float, a: Transform3D, b: Transform3D, f0: float, f1: float) -> void:
 	kam.global_transform = a.interpolate_with(b, u)
@@ -787,6 +811,8 @@ func _tepkiler() -> void:
 func _process(dt: float) -> void:
 	t += dt
 	_tepkiler()
+	if not gol_kam.is_empty():
+		_gol_kam_isle(dt)
 	top_kay *= exp(-12.0 * dt)
 	if donen > 0 and (hal <= Hal.HEDEF or hal == Hal.DONEN):
 		# atak sürüyor: kaleci toparlanır, açıyı kapatır; savunma kenara açılır

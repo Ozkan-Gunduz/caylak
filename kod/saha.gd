@@ -109,16 +109,6 @@ func _kale() -> void:
 	_cubuk(Vector3(-x, y, 0), Vector3(x, y, 0))
 	file = File.new()
 	add_child(file)
-	# yan ve üst filenin dışında ince duvarlar: dışarıdan gelen top içeri girmesin
-	for k: float in [-x - 0.22, x + 0.22]:
-		_dis.append(_kati(Vector3(0.04, 1.6, 1.5), Vector3(k, 0.8, -1.0), 0.0, 0.8))
-	_dis.append(_kati(Vector3(2 * x, 0.04, 0.95), Vector3(0, y + 0.02, -0.55), 0.0, 0.8))
-
-var _dis: Array[StaticBody3D] = []
-## Top kaleye girince dış duvarlar kalkar: içeriden yalnız file karşılar
-func dis_duvar(acik: bool) -> void:
-	for d in _dis:
-		d.collision_layer = 1 if acik else 0
 
 func _kutu(boyut: Vector3, yer: Vector3, m: Material) -> void:
 	var b := MeshInstance3D.new()
