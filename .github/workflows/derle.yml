@@ -47,12 +47,15 @@ jobs:
         run: |
           set -o pipefail
           ~/godot/godot --headless --path . -s res://test/kurallar_testi.gd 2>&1 | tee build/rapor/2_kurallar.txt
+      - name: Hızlı deneme
+        if: contains(github.event.head_commit.message, '[dene]')
+        run: timeout 900 xvfb-run -a -s "-screen 0 900x1800x24" ~/godot/godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 780x1688 --fixed-fps 60 -s res://test/oynat.gd -- dar 2>&1 | tee build/rapor/7_dar.txt
       - name: Oynat, say
-        if: always()
+        if: "!contains(github.event.head_commit.message, '[dene]')"
         continue-on-error: true
         run: timeout 600 ~/godot/godot --headless --path . --fixed-fps 60 -s res://test/oynat.gd -- 200 2>&1 | tee build/rapor/3_oynat.txt
       - name: Oynat, resim çek
-        if: always()
+        if: "!contains(github.event.head_commit.message, '[dene]')"
         continue-on-error: true
         run: timeout 900 xvfb-run -a -s "-screen 0 900x1800x24" ~/godot/godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --audio-driver Dummy --resolution 780x1688 --fixed-fps 60 -s res://test/oynat.gd -- resim 2>&1 | tee build/rapor/4_resim.txt
       - name: Web çıktısı
@@ -61,7 +64,7 @@ jobs:
           ~/godot/godot --headless --path . --export-release Web build/web/index.html 2>&1 | tee build/rapor/5_web.txt
           test -s build/web/index.wasm && test -s build/web/index.pck
       - name: Tarayıcıda dene
-        if: always()
+        if: "!contains(github.event.head_commit.message, '[dene]')"
         continue-on-error: true
         run: |
           python3 -m venv /tmp/v && /tmp/v/bin/pip -q install playwright
@@ -78,6 +81,7 @@ jobs:
           path: build/web
   yayinla:
     needs: derle
+    if: "!contains(github.event.head_commit.message, '[dene]')"
     runs-on: ubuntu-24.04
     environment:
       name: github-pages

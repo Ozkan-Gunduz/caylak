@@ -15,7 +15,13 @@ func _initialize() -> void:
 func _basla() -> void:
 	var a := OS.get_cmdline_user_args()
 	await _bekle(10)
-	if a.size() > 0 and a[0] == "resim":
+	if a.size() > 0 and a[0] == "dar":
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(klasor))
+		var n := 0
+		for h: Array in [[0.0, 3.30, 0.5], [-6.0, 3.45, 1.0], [5.0, 3.50, 0.3], [0.0, -3.52, 1.8], [4.0, -3.40, 0.2]]:
+			await _dibine(h[0], h[1], h[2], "p%d" % n if n in [0, 1, 3] else "")
+			n += 1
+	elif a.size() > 0 and a[0] == "resim":
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(klasor))
 		for i in 2:
 			await _vurus(i, true)
@@ -221,6 +227,37 @@ func _kaleciler() -> void:
 		for y: float in [0.15, 0.6, 1.0, 1.5, 2.1]:
 			var r := await _kaleciye(dx, y, true, "")
 			print("KALECİ ", dx, " ", y, "  temas ", r[0], "  tutarken en çok ", r[1], "  en alçak ", r[2])
+
+## Direk dibine şut: topun yolu ve görüntüsü, oyunun kendi kamerasıyla
+func _dibine(x0: float, x: float, y: float, resim: String) -> void:
+	sahne.yeni()
+	await _bekle(6)
+	_bosalt()
+	sahne.top_yeri = Vector3(x0, 0.11, 14)
+	sahne._kamera_kur()
+	await _bekle(3)
+	sahne.kal = 2
+	sahne.birakilan = 0.8
+	sahne.hal = sahne.Hal.HEDEF
+	sahne._vur()
+	sahne.hedef = Vector3(x, y, 0)
+	sahne.uzunluk = Vector2(x - x0, 14).length()
+	sahne.zorla = 0
+	print("DİP top ", x0, " hedef ", x, " ", y)
+	var n := -1
+	var satir := ""
+	for g in 260:
+		await process_frame
+		var p: Vector3 = sahne.top.global_position
+		if n < 0 and p.z < 1.2:
+			n = 0
+		if n >= 0:
+			n += 1
+			if n < 40 and n % 2 == 0 or n in [50, 70, 100]:
+				satir += " %d:(%.2f %.2f %.2f)" % [n, p.x, p.y, p.z]
+			if resim != "" and n in [1, 3, 5, 7, 9, 12, 16, 22, 30, 45]:
+				await _kare("%s_%02d" % [resim, n])
+	print("   ", satir, "  ", sahne.yazi, " direk ", sahne.direk)
 
 func _gol_resmi() -> void:
 	await _fileye(-2.4, 1.7, "g")
