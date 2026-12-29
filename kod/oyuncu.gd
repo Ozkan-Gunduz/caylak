@@ -122,6 +122,9 @@ func yuz(i: int) -> void:
 				y.albedo_color = Color("12996b") if _forma == "kaleci" else ten
 			"el":
 				y.albedo_color = Color("ecece6") if _forma == "kaleci" else ten
+				# kaleci eldiveni elden dolgun
+				y.grow = _forma == "kaleci"
+				y.grow_amount = 0.0055
 
 ## Numara küçük bir tuvale yazılır, forma shader'ı oradan okur. 1..99
 func _numara_kur(no: int) -> void:
@@ -240,7 +243,17 @@ func _govde_uzan() -> void:
 	if fazla > 0.0:
 		_kay(d.normalized() * fazla * el_w)
 
-## İki kemikli kol çözümü: avuç topun yanına oturur, dirsek doğal tarafında kalır
+# Sol elin dinlenme duruşu (modelden ölçüldü): parmak ekseni, avucun baktığı yön, avuç ortası
+const _EL_EKSEN := Vector3(0.2495, -0.9300, 0.2700)
+const _EL_AVUC := Vector3(-0.9263, -0.3105, -0.2133)
+const AVUC_ILERI := 0.066
+const AVUC_KALIN := 0.016
+
+func _avuc_ofset(yan: float) -> Vector3:
+	return Vector3(_EL_EKSEN.x * yan, _EL_EKSEN.y, _EL_EKSEN.z) * AVUC_ILERI + Vector3(_EL_AVUC.x * yan, _EL_AVUC.y, _EL_AVUC.z) * AVUC_KALIN
+
+## İki kemikli kol çözümü: avuç içi topa yapışır, parmaklar topun ön yüzüne doğru sarar,
+## bilek topun gerisinde kalır, dirsek doğal tarafında durur
 func _kol(yan: float, omuz: String, dirsek: String, bilek: String) -> void:
 	var io := iskelet.find_bone(omuz)
 	var idd := iskelet.find_bone(dirsek)
@@ -248,35 +261,42 @@ func _kol(yan: float, omuz: String, dirsek: String, bilek: String) -> void:
 	var go := iskelet.get_bone_global_pose(io)
 	var gd := iskelet.get_bone_global_pose(idd)
 	var gb := iskelet.get_bone_global_pose(ib)
-	var top_ := iskelet.global_transform.affine_inverse() * el_yeri
+	var dun := iskelet.global_transform
+	var yuk := (dun.basis.inverse() * Vector3.UP).normalized()
+	var top_ := dun.affine_inverse() * el_yeri
 	var gogus := iskelet.get_bone_global_pose(iskelet.find_bone("gogus")).basis.orthonormalized()
-	# topun iki yanı: göğsün sağ-sol ekseni, bakış doğrultusuna dik
-	var bak := (top_ - go.origin).normalized()
+	var orta := (go.origin + iskelet.get_bone_global_pose(iskelet.find_bone("kolR" if yan > 0.0 else "kolL")).origin) * 0.5
+	var bak := (top_ - orta).normalized()
 	var e := gogus.x - bak * gogus.x.dot(bak)
 	e = e.normalized() if e.length() > 0.05 else gogus.x
-	var avuc := top_ + e * yan * 0.118
-	# yerdeki topta alttaki el zemine girmez, topun altına kayar
-	var dun := iskelet.global_transform
-	var yuk := dun.basis.inverse() * Vector3.UP
-	var ay := (dun * avuc).y
-	if zemin_koru and ay < 0.05:
-		avuc += yuk * (0.05 - ay)
+	# topun merkezinden avuca: yandan ve biraz arkadan
+	var yon := (e * yan * 0.86 - bak * 0.42).normalized()
+	if zemin_koru:
+		# yerdeki topta alttaki el topun altına değil yanına-arkasına gelir
+		for tur in 6:
+			if (dun * (top_ + yon * 0.125)).y >= 0.06:
+				break
+			yon = (yon + yuk * 0.35).normalized()
+	var eks := bak - yon * bak.dot(yon)
+	eks = eks.normalized() if eks.length() > 0.05 else yuk
+	var r0 := Vector3(_EL_EKSEN.x * yan, _EL_EKSEN.y, _EL_EKSEN.z).normalized()
+	var r1 := Vector3(_EL_AVUC.x * yan, _EL_AVUC.y, _EL_AVUC.z)
+	r1 = (r1 - r0 * r1.dot(r0)).normalized()
+	var don := Basis(eks, -yon, eks.cross(-yon)) * Basis(r0, r1, r0.cross(r1)).inverse()
+	var h := top_ + yon * 0.112 - don * _avuc_ofset(yan)
 	var o := go.origin
 	var a := go.origin.distance_to(gd.origin)
 	var b := gd.origin.distance_to(gb.origin)
-	var h := avuc - (avuc - o).normalized() * 0.055
 	var d := h - o
 	var u := clampf(d.length(), absf(a - b) + 0.02, a + b - 0.004)
 	var yd := d.normalized()
 	h = o + yd * u
-	# dirsek yönü: şimdiki dirsek + dışarı-aşağı-geri
 	var kut := (gd.origin - o).normalized() * 0.6 + gogus * Vector3(yan * 0.55, -0.55, -0.25)
 	kut -= yd * kut.dot(yd)
 	kut = kut.normalized()
 	var ca := (a * a + u * u - b * b) / (2.0 * a * u)
 	var sa := sqrt(maxf(0.0, 1.0 - ca * ca))
 	var dy := o + yd * a * ca + kut * a * sa
-	# dirsek yere girecekse kolun çevresinde yukarı döndür
 	if zemin_koru:
 		for tur in 8:
 			if (dun * dy).y >= 0.055:
@@ -291,11 +311,15 @@ func _kol(yan: float, omuz: String, dirsek: String, bilek: String) -> void:
 	var g2 := iskelet.get_bone_global_pose(idd)
 	var b2 := iskelet.get_bone_global_pose(ib)
 	var q2 := _hizala(b2.origin - g2.origin, h - g2.origin) * g2.basis.get_rotation_quaternion()
+	# ön kol bileğin dönüşünün yarısını üstlenir: bilek burkulmuş durmaz
+	var eld := don.get_rotation_quaternion()
+	var ek := (h - g2.origin).normalized()
+	var far := eld * q2.inverse()
+	var bur := Quaternion(ek.x * Vector3(far.x, far.y, far.z).dot(ek), ek.y * Vector3(far.x, far.y, far.z).dot(ek), ek.z * Vector3(far.x, far.y, far.z).dot(ek), far.w)
+	if bur.length() > 1e-3:
+		q2 = Quaternion.IDENTITY.slerp(bur.normalized(), 0.5) * q2
 	_kemik(idd, iskelet.get_bone_global_pose(io).basis.get_rotation_quaternion().inverse() * q2)
-	var g3 := iskelet.get_bone_global_pose(ib)
-	var el := g3.basis * Vector3(yan * 0.40, -0.90, 0.15).normalized()
-	var q3 := _hizala(el, avuc - g3.origin) * g3.basis.get_rotation_quaternion()
-	_kemik(ib, iskelet.get_bone_global_pose(idd).basis.get_rotation_quaternion().inverse() * q3)
+	_kemik(ib, iskelet.get_bone_global_pose(idd).basis.get_rotation_quaternion().inverse() * eld)
 
 func _kemik(i: int, q: Quaternion) -> void:
 	iskelet.set_bone_pose_rotation(i, iskelet.get_bone_pose_rotation(i).slerp(q.normalized(), el_w))
@@ -312,7 +336,7 @@ func avuc_boslugu(p: Vector3) -> float:
 	var en := 0.0
 	for k: Array in [["elL", 1.0], ["elR", -1.0]]:
 		var g := iskelet.global_transform * iskelet.get_bone_global_pose(iskelet.find_bone(k[0]))
-		en = maxf(en, (g * (Vector3(float(k[1]) * 0.40, -0.90, 0.15).normalized() * 0.055)).distance_to(p) - 0.11)
+		en = maxf(en, (g * _avuc_ofset(k[1])).distance_to(p) - 0.11)
 	return en
 
 ## Başı gövdenin izin verdiği kadar bak_yeri'ne döndürür (yana 70, yukarı aşağı 25 derece)

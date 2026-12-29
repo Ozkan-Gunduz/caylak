@@ -769,13 +769,17 @@ func _gol_kamerasi(p: Vector3) -> void:
 		if puan > en:
 			en = puan
 			yer = y
+	# sert şutta kamera kalenin arkasına geçer: huninin ucundaki top üstümüze gelir, arkada sen
+	if v.length() > 18.5 and v.z < -14.0:
+		yer = Vector3(clampf(varis.x + s * 2.7, -4.6, 4.6), 1.35, -5.9)
+		varis.z = -2.6
 	gol_kam = {t = 0.0, yer = yer, bas = kam.global_transform, f0 = kam.fov, bak = varis}
 
 func _gol_kam_isle(dt: float) -> void:
 	gol_kam.t += dt
 	var u: float = gol_kam.t
 	var p := top.global_position
-	var h := Vector3(clampf(p.x, -3.5, 3.5), clampf(p.y, 0.55, 1.7), clampf(p.z, -2.0, -0.8))
+	var h := Vector3(clampf(p.x, -3.5, 3.5), clampf(p.y, 0.55, 1.7), clampf(p.z, -3.4, -0.8))
 	gol_kam.bak = (gol_kam.bak as Vector3).lerp(h, 1.0 - exp(-9.0 * dt))
 	var b := Transform3D(Basis(), gol_kam.yer).looking_at(gol_kam.bak)
 	var g := 1.0 - pow(1.0 - clampf(u / 0.30, 0.0, 1.0), 3.0)

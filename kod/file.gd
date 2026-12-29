@@ -34,6 +34,8 @@ var _n := Vector3.FORWARD
 var _icte := true                # top kalenin içinden mi değiyor
 var _onceki := Vector3(0, 0, 1)
 var _temas_t := 9.0
+var _guc := 0.0                 # 0 normal, 1 sert şut: file huni gibi uzar
+var _asili := -1.0              # top huninin ucunda dönerek asılı kaldığı süre
 
 func _ready() -> void:
 	var m := SUT * SAT
@@ -191,7 +193,7 @@ func _physics_process(dt: float) -> void:
 		var c := _onceki.lerp(p, _onceki.z / maxf(1e-5, _onceki.z - p.z))
 		_icte = absf(c.x) < X and c.y < Y
 	_onceki = p
-	if not top.freeze and p.z < 0.1 and p.z > -4.0 and absf(p.x) < X + 1.3 and p.y < Y + 1.0:
+	if not top.freeze and p.z < 0.1 and p.z > -5.5 and absf(p.x) < X + 1.9 and p.y < Y + 1.0:
 		deger = _topla(p, dt)
 	if not deger:
 		_mal.set_shader_parameter("top", Vector3(0, -50, 0))
@@ -227,7 +229,7 @@ func _topla(p: Vector3, dt: float) -> bool:
 	var wt := 0.0
 	for k in _yer.size():
 		var d2 := _yer[k].distance_squared_to(p)
-		if d2 < 0.8:
+		if d2 < en + 0.8:
 			var w := exp(-(d2 - en) * 7.0)
 			n += _dis[k] * w
 			yuz += (p - _yer[k]).dot(_dis[k]) * w
@@ -240,19 +242,23 @@ func _topla(p: Vector3, dt: float) -> bool:
 		# dışarıdan: yüzey aynı, itme yönü ters
 		n = -n
 		derin = TOP_R - yuz / wt
-	if p.z > 0.0 or derin <= 0.0 or derin > (1.8 if _icte else 1.1):
+	if p.z > 0.0 or derin <= 0.0 or derin > (3.2 if _icte else 1.1):
 		return false
 	_n = n
 	var v := top.linear_velocity
 	var vn := v.dot(n)
 	# ilk santimler boşluk, sonra ipler hızla gerilir
 	if _temas_t > 0.35 and vn > 0.5:
+		_guc = smoothstep(14.0, 23.0, vn) if _icte else 0.0
+		_asili = -1.0
 		# ilk değme: bütün file şutun hızıyla orantılı sarsılır
 		for k in _p.size():
 			if not _sabit[k]:
 				var d2 := _p[k].distance_squared_to(p)
 				_o[k] -= n * (vn * 0.050 * exp(-d2 * 0.30) / 60.0)
 	_temas_t = 0.0
+	if _guc > 0.25 and _icte:
+		return _huni(p, n, v, vn, derin, dt)
 	var kuv := 70.0 * derin + 520.0 * derin * derin if _icte else 320.0 * derin + 2600.0 * derin * derin
 	kuv += (8.0 if vn > 0.0 else 16.0) * vn * smoothstep(0.0, 0.25, derin)
 	v -= n * maxf(kuv, 0.0) * dt if vn > 0.0 else n * maxf(kuv, -4.0) * dt
@@ -265,6 +271,38 @@ func _topla(p: Vector3, dt: float) -> bool:
 	# fileye değen top hızını kaybeder, kale içinde uzun uzun yuvarlanmaz
 	top.linear_damp = maxf(top.linear_damp, 2.8)
 	top.angular_velocity *= exp(-8.0 * dt)
+	en_derin = maxf(en_derin, derin)
+	_uyanik = 5.0
+	_mal.set_shader_parameter("top", p)
+	_mal.set_shader_parameter("yon", n)
+	return true
+
+## Sert şut: file arkaya uzar, top ucunda dönerek bir an asılı kalır, sonra file onu geri bırakır
+func _huni(p: Vector3, n: Vector3, v: Vector3, vn: float, derin: float, dt: float) -> bool:
+	if _asili < 0.0:
+		# hedef derinlik şutun gücüyle artar; sona doğru sertleşen fren
+		var hd := lerpf(0.9, 1.75, _guc)
+		var kalan := maxf(0.03, hd - derin)
+		v -= n * vn * minf(1.0, vn / kalan * 0.62 * dt)
+		v -= (v - n * v.dot(n)) * minf(1.0, 6.0 * dt)
+		v += Vector3.UP * 9.8 * dt
+		if v.dot(n) < 1.6 or derin >= hd:
+			_asili = 0.0
+	if _asili >= 0.0:
+		_asili += dt
+		var sure := lerpf(0.12, 0.34, _guc)
+		if _asili < sure:
+			# yer çekimi yenilir, top yerinde titreyerek döner
+			v = v * exp(-26.0 * dt) + Vector3.UP * 9.8 * dt
+			top.angular_velocity = n * 42.0
+		else:
+			# ipler toplanır: top içeri doğru bırakılır ve düşer
+			_guc = 0.0
+			_asili = -1.0
+			v = -n * 2.6 + Vector3.DOWN * 0.6
+			top.angular_velocity = -n.cross(Vector3.UP) * 6.0
+			top.linear_damp = maxf(top.linear_damp, 2.0)
+	top.linear_velocity = v
 	en_derin = maxf(en_derin, derin)
 	_uyanik = 5.0
 	_mal.set_shader_parameter("top", p)
@@ -315,6 +353,6 @@ func _yuru(h: float, topp: Vector3) -> void:
 					continue
 				var s := f.dot(_n)
 				var lat := (f - _n * s).length()
-				var ist := 0.12 - lat * 0.62
+				var ist := 0.12 - lat * lerpf(0.62, 1.35, _guc)
 				if s < ist and s > -0.75:
 					_p[k] += _n * (ist - s)

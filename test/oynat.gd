@@ -18,10 +18,15 @@ func _basla() -> void:
 	if a.size() > 0 and a[0] == "dar":
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(klasor))
 		var n := 0
-		for h: Array in [[7.0, 4.10, 0.8], [0.0, 3.45, 0.7], [-8.0, -4.05, 1.4], [8.0, 3.95, 0.3], [2.0, 3.0, 2.75], [-5.0, 3.60, 1.0]]:
-			await _dibine(h[0], h[1], h[2], "p%d" % n if n < 3 else "")
+		await _kaleci_resmi()
+		for h: Array in [[2.0, -1.2, 1.3], [-4.0, 3.2, 0.6]]:
+			await _dibine(h[0], h[1], h[2], "p%d" % n)
 			n += 1
-		for hz: float in [9.0, 30.0]:
+		for dx: float in [0.4, -1.3, 2.6]:
+			for y: float in [0.15, 1.0, 2.1]:
+				var o := await _kaleciye(dx, y, true, "")
+				print("KALECİ ", dx, " ", y, "  temas ", o[0], "  tutarken ", o[1], "  alçak ", o[2])
+		for hz: float in [9.0, 18.0, 26.0]:
 			await _hizda(hz)
 	elif a.size() > 0 and a[0] == "resim":
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(klasor))
@@ -257,7 +262,7 @@ func _dibine(x0: float, x: float, y: float, resim: String) -> void:
 			n += 1
 			if n < 40 and n % 3 == 0 or n in [50, 70, 100]:
 				satir += " %d:(%.2f %.2f %.2f)" % [n, p.x, p.y, p.z]
-			if resim != "" and n in [6, 9, 12, 16, 24, 40, 75]:
+			if resim != "" and n in [6, 9, 12, 16, 22, 30, 40, 60]:
 				await _kare("%s_%02d" % [resim, n])
 	print("   ", satir, "  ", sahne.yazi, " direk ", sahne.direk)
 
