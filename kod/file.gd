@@ -32,7 +32,7 @@ var _tek := false
 var _birik := 0.0
 var _n := Vector3.FORWARD
 var _icte := true                # top kalenin içinden mi değiyor
-var _onceki_z := 1.0
+var _onceki := Vector3(0, 0, 1)
 var _temas_t := 9.0
 
 func _ready() -> void:
@@ -159,6 +159,14 @@ func _taban() -> void:
 		g.basis = Basis(x, y, x.cross(y))
 		add_child(g)
 
+## Top şu an çerçevenin içinden geçerek mi arkada
+func icte() -> bool:
+	var p := top.global_position
+	if _onceki.z >= 0.0 and p.z < 0.0:
+		var c := _onceki.lerp(p, _onceki.z / maxf(1e-5, _onceki.z - p.z))
+		return absf(c.x) < X and c.y < Y
+	return _icte
+
 ## Sınama: duruş yerinden en çok uzaklaşan düğüm (m)
 func salinim() -> float:
 	var en := 0.0
@@ -178,9 +186,11 @@ func _physics_process(dt: float) -> void:
 	# kale çizgisini nereden geçtiği, fileye hangi yüzünden değeceğini belirler
 	if p.z >= 0.0 or top.freeze:
 		_icte = absf(p.x) < X and p.y < Y
-	elif _onceki_z >= 0.0:
-		_icte = absf(p.x) < X and p.y < Y
-	_onceki_z = p.z
+	elif _onceki.z >= 0.0:
+		# çizgiyi tam geçtiği nokta
+		var c := _onceki.lerp(p, _onceki.z / maxf(1e-5, _onceki.z - p.z))
+		_icte = absf(c.x) < X and c.y < Y
+	_onceki = p
 	if not top.freeze and p.z < 0.1 and p.z > -4.0 and absf(p.x) < X + 1.3 and p.y < Y + 1.0:
 		deger = _topla(p, dt)
 	if not deger:
@@ -243,14 +253,14 @@ func _topla(p: Vector3, dt: float) -> bool:
 				var d2 := _p[k].distance_squared_to(p)
 				_o[k] -= n * (vn * 0.050 * exp(-d2 * 0.30) / 60.0)
 	_temas_t = 0.0
-	var kuv := 70.0 * derin + 520.0 * derin * derin
+	var kuv := 70.0 * derin + 520.0 * derin * derin if _icte else 320.0 * derin + 2600.0 * derin * derin
 	kuv += (8.0 if vn > 0.0 else 16.0) * vn * smoothstep(0.0, 0.25, derin)
 	v -= n * maxf(kuv, 0.0) * dt if vn > 0.0 else n * maxf(kuv, -4.0) * dt
 	# file topu fırlatmaz, bırakır
 	if v.dot(n) < -1.8:
 		v += n * (-1.8 - v.dot(n)) * minf(1.0, 40.0 * dt)
 	# ip sürtünmesi
-	v -= (v - n * v.dot(n)) * minf(1.0, 2.0 * dt)
+	v -= (v - n * v.dot(n)) * minf(1.0, (2.0 if _icte else 9.0) * dt)
 	top.linear_velocity = v
 	# fileye değen top hızını kaybeder, kale içinde uzun uzun yuvarlanmaz
 	top.linear_damp = maxf(top.linear_damp, 2.8)

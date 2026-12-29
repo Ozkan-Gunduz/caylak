@@ -127,6 +127,8 @@ func _isikli(c: Color, guc: float) -> StandardMaterial3D:
 	return m
 
 func _tribun() -> void:
+	# arkaya kaçan top panolardan döner
+	_kati(Vector3(74, 7, 0.4), Vector3(0, 3.5, -7.7), 0.15, 0.6)
 	const SIRA := 17
 	const EN := 104
 	const ARKA := -9.0

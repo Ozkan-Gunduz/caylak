@@ -723,7 +723,8 @@ func _top_izle(dt: float) -> void:
 		_bitir()
 
 func _gol_mu(p: Vector3) -> bool:
-	if gol_oldu or not (p.z < -TOP_R and p.z > -2.3 and absf(p.x) < Saha.YARI and p.y < Saha.YUK):
+	# yan fileden içeri kıvrılan top gol değildir
+	if gol_oldu or not saha.file.icte() or not (p.z < -TOP_R and p.z > -2.3 and absf(p.x) < Saha.YARI and p.y < Saha.YUK):
 		return false
 	gol_oldu = true
 	_yaz("GOL", Color("ffcb1f"))
@@ -759,6 +760,10 @@ func _gol_kamerasi(p: Vector3) -> void:
 			for k: String in ["kafa", "gogus", "kalca", "ayL", "ayR", "elL", "elR"]:
 				var n := o.iskelet.global_transform * o.iskelet.get_bone_global_pose(o.iskelet.find_bone(k)).origin
 				bos = minf(bos, n.distance_to(Geometry3D.get_closest_point_to_segment(n, y, varis)))
+		# direk topun önüne gelmesin
+		var gx := lerpf(y.x, varis.x, y.z / (y.z - varis.z))
+		if absf(gx) > 3.25:
+			bos = minf(bos, 0.5)
 		# 1.2 m'den fazlası fark etmez; açıların kendi sırası (a[3]) belirler
 		var puan := minf(bos, 1.2) * 2.0 + float(a[3])
 		if puan > en:
