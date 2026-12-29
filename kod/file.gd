@@ -267,7 +267,7 @@ func _topla(p: Vector3, dt: float) -> bool:
 		v += n * (-1.8 - v.dot(n)) * minf(1.0, 40.0 * dt)
 	# ip sürtünmesi
 	v -= (v - n * v.dot(n)) * minf(1.0, (2.0 if _icte else 9.0) * dt)
-	top.linear_velocity = v
+	top.linear_velocity = _etek(p, v, derin)
 	# fileye değen top hızını kaybeder, kale içinde uzun uzun yuvarlanmaz
 	top.linear_damp = maxf(top.linear_damp, 2.8)
 	top.angular_velocity *= exp(-8.0 * dt)
@@ -281,7 +281,8 @@ func _topla(p: Vector3, dt: float) -> bool:
 func _huni(p: Vector3, n: Vector3, v: Vector3, vn: float, derin: float, dt: float) -> bool:
 	if _asili < 0.0:
 		# hedef derinlik şutun gücüyle artar; sona doğru sertleşen fren
-		var hd := lerpf(0.9, 1.75, _guc)
+		# etek yere bağlı: alçaktan gelen top fileyi o kadar uzatamaz
+		var hd := lerpf(0.9, 1.75, _guc) * lerpf(0.3, 1.0, smoothstep(0.2, 1.1, p.y))
 		var kalan := maxf(0.03, hd - derin)
 		v -= n * vn * minf(1.0, vn / kalan * 0.62 * dt)
 		v -= (v - n * v.dot(n)) * minf(1.0, 6.0 * dt)
@@ -302,12 +303,18 @@ func _huni(p: Vector3, n: Vector3, v: Vector3, vn: float, derin: float, dt: floa
 			v = -n * 2.6 + Vector3.DOWN * 0.6
 			top.angular_velocity = -n.cross(Vector3.UP) * 6.0
 			top.linear_damp = maxf(top.linear_damp, 2.0)
-	top.linear_velocity = v
+	top.linear_velocity = _etek(p, v, derin)
 	en_derin = maxf(en_derin, derin)
 	_uyanik = 5.0
 	_mal.set_shader_parameter("top", p)
 	_mal.set_shader_parameter("yon", n)
 	return true
+
+## Fileyi dışarı iten top alt demirin altından kaçmaz: gerilen etek onu yukarıda tutar
+func _etek(p: Vector3, v: Vector3, derin: float) -> Vector3:
+	if _icte and derin > 0.14 and p.y < 0.34:
+		v.y = maxf(v.y, (0.34 - p.y) * 9.0)
+	return v
 
 func _yuru(h: float, topp: Vector3) -> void:
 	var son := exp(-1.15 * h)

@@ -17,5 +17,5 @@ void fragment() {
 	r = mix(r, ten, kafa);
 	// çok uzakta tek tek seçilmez, ortalama renge döner
 	r = mix(r, vec3(0.13, 0.085, 0.035), smoothstep(0.45, 1.1, fwidth(g.x)));
-	ALBEDO = r * mix(1.0, 0.45, clamp(UV.y / 13.0, 0.0, 1.0)) * (0.75 + 0.5 * c);
+	ALBEDO = r * mix(0.75, 0.35, clamp(UV.y / 13.0, 0.0, 1.0)) * (0.75 + 0.5 * c);
 }
