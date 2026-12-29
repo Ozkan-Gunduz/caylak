@@ -770,10 +770,11 @@ func _gol_kamerasi(p: Vector3) -> void:
 		if puan > en:
 			en = puan
 			yer = y
-	# sert şutta kamera kalenin arkasına geçer: huninin ucundaki top üstümüze gelir, arkada sen
+	# sert şutta kamera kalenin yan arkasına geçer: huninin derinliği yandan okunur
 	if v.length() > 18.5 and v.z < -14.0:
-		yer = Vector3(clampf(varis.x + s * 1.9, -4.4, 4.4), 1.05, -6.1)
-		varis.z = -2.6
+		var yan := signf(varis.x) if absf(varis.x) > 0.05 else 1.0
+		yer = Vector3(clampf(varis.x + yan * 3.7, -6.4, 6.4), 1.1, -4.7)
+		varis.z = -2.2
 		kesme = true
 	gol_kam = {t = 0.0, kes = kesme, yer = yer, bas = kam.global_transform, f0 = kam.fov, bak = varis}
 
@@ -789,7 +790,7 @@ func _gol_kam_isle(dt: float) -> void:
 		# kesmeyle geçilir, dönülürken de kesilir: boş saha taranmaz
 		if u < 1.55:
 			kam.global_transform = b
-			kam.fov = 50.0
+			kam.fov = 46.0
 		else:
 			kam.global_transform = gol_kam.bas
 			kam.fov = gol_kam.f0
