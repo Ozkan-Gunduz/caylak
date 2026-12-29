@@ -271,6 +271,9 @@ func _kol(yan: float, omuz: String, dirsek: String, bilek: String) -> void:
 	e = e.normalized() if e.length() > 0.05 else gogus.x
 	# topun merkezinden avuca: yandan ve biraz arkadan
 	var yon := (e * yan * 0.86 - bak * 0.42).normalized()
+	if _tutulan:
+		# göğse çekerken eller topu alttan destekler
+		yon = (yon - gogus.y * 0.55 * smoothstep(0.15, 0.6, _tut_t)).normalized()
 	if zemin_koru:
 		# yerdeki topta alttaki el topun altına değil yanına-arkasına gelir
 		for tur in 6:

@@ -752,6 +752,7 @@ func _gol_kamerasi(p: Vector3) -> void:
 	var varis := Vector3(clampf(p.x + v.x * 0.12, -3.3, 3.3), clampf(p.y, 0.5, 1.6), -1.4)
 	var s := -signf(varis.x) if absf(varis.x) > 0.4 else 1.0
 	var en := -1e9
+	var kesme := false
 	var yer := Vector3.ZERO
 	for a: Array in [[3.3, 1.35, 2.7, 0.5], [-3.3, 1.35, 2.7, 0.35], [2.4, 2.5, 3.3, 0.3], [-2.4, 2.5, 3.3, 0.2], [1.0, 3.2, 3.6, 0.0], [-1.0, 3.2, 3.6, 0.0]]:
 		var y := Vector3(clampf(varis.x + s * float(a[0]), -5.4, 5.4), a[1], a[2])
@@ -771,9 +772,10 @@ func _gol_kamerasi(p: Vector3) -> void:
 			yer = y
 	# sert şutta kamera kalenin arkasına geçer: huninin ucundaki top üstümüze gelir, arkada sen
 	if v.length() > 18.5 and v.z < -14.0:
-		yer = Vector3(clampf(varis.x + s * 2.7, -4.6, 4.6), 1.35, -5.9)
+		yer = Vector3(clampf(varis.x + s * 1.9, -4.4, 4.4), 1.05, -6.1)
 		varis.z = -2.6
-	gol_kam = {t = 0.0, yer = yer, bas = kam.global_transform, f0 = kam.fov, bak = varis}
+		kesme = true
+	gol_kam = {t = 0.0, kes = kesme, yer = yer, bas = kam.global_transform, f0 = kam.fov, bak = varis}
 
 func _gol_kam_isle(dt: float) -> void:
 	gol_kam.t += dt
@@ -783,6 +785,16 @@ func _gol_kam_isle(dt: float) -> void:
 	gol_kam.bak = (gol_kam.bak as Vector3).lerp(h, 1.0 - exp(-9.0 * dt))
 	var b := Transform3D(Basis(), gol_kam.yer).looking_at(gol_kam.bak)
 	var g := 1.0 - pow(1.0 - clampf(u / 0.30, 0.0, 1.0), 3.0)
+	if gol_kam.kes:
+		# kesmeyle geçilir, dönülürken de kesilir: boş saha taranmaz
+		if u < 1.55:
+			kam.global_transform = b
+			kam.fov = 50.0
+		else:
+			kam.global_transform = gol_kam.bas
+			kam.fov = gol_kam.f0
+			gol_kam = {}
+		return
 	if u < 1.7:
 		_kam_ara(g, gol_kam.bas, b, gol_kam.f0, 42.0)
 	else:

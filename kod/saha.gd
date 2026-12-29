@@ -31,6 +31,7 @@ func _isik() -> void:
 	c.fog_enabled = true
 	c.fog_light_color = Color("16254d")
 	c.fog_density = 0.006
+	c.fog_sky_affect = 0.0
 	var d := WorldEnvironment.new()
 	d.environment = c
 	add_child(d)
@@ -126,7 +127,47 @@ func _isikli(c: Color, guc: float) -> StandardMaterial3D:
 	m.albedo_color = Color(c.r * guc, c.g * guc, c.b * guc)
 	return m
 
+## Karşı kale arkası ve iki yan: kalenin arkasından bakan kamera boşluk görmesin
+func _uzak_tribun() -> void:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://kod/uzaktribun.gdshader")
+	for y: Array in [[Vector3(0, 0, 66), PI, 104.0], [Vector3(-46, 0, 26), PI / 2.0, 92.0], [Vector3(46, 0, 26), -PI / 2.0, 92.0]]:
+		var kok := Node3D.new()
+		kok.position = y[0]
+		kok.rotation.y = y[1]
+		add_child(kok)
+		var en: float = y[2]
+		var t := SurfaceTool.new()
+		t.begin(Mesh.PRIMITIVE_TRIANGLES)
+		# ön kenar 1.1 m, arkaya doğru yükselen basamak düzlemi
+		for q: Array in [[-1, 0], [1, 0], [1, 1], [-1, 0], [1, 1], [-1, 1]]:
+			t.set_uv(Vector2((float(q[0]) * 0.5 + 0.5) * en, float(q[1]) * 15.0))
+			t.add_vertex(Vector3(float(q[0]) * en * 0.5, 1.1 + float(q[1]) * 8.5, -float(q[1]) * 12.4))
+		var mi := MeshInstance3D.new()
+		mi.mesh = t.commit()
+		mi.material_override = m
+		kok.add_child(mi)
+		for k: Array in [[Vector3(en, 1.0, 0.2), Vector3(0, 0.5, 0.3), Color("0a1230"), 1.0], [Vector3(en, 0.07, 0.22), Vector3(0, 1.03, 0.3), Color("ffcb1f"), 1.2], [Vector3(en, 0.6, 9.0), Vector3(0, 13.6, -9.5), Color("060a18"), 1.0]]:
+			var b := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = k[0]
+			bm.material = _isikli(k[2], k[3])
+			b.mesh = bm
+			b.position = k[1]
+			b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			kok.add_child(b)
+		for i in 8:
+			var b := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(5.0, 0.6, 0.2)
+			bm.material = _isikli(Color("fff4dc"), 2.4)
+			b.mesh = bm
+			b.position = Vector3((i - 3.5) * en / 9.0, 13.1, -4.9)
+			b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			kok.add_child(b)
+
 func _tribun() -> void:
+	_uzak_tribun()
 	# arkaya kaçan top panolardan döner
 	_kati(Vector3(74, 7, 0.4), Vector3(0, 3.5, -7.7), 0.15, 0.6)
 	const SIRA := 17
