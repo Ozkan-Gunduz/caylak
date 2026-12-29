@@ -55,7 +55,7 @@ func _cim() -> void:
 	add_child(m)
 	_kati(Vector3(120, 1, 130), Vector3(0, -0.5, 45), 0.5, 0.7)
 
-func _kati(boyut: Vector3, yer: Vector3, sekme: float, surtunme: float) -> void:
+func _kati(boyut: Vector3, yer: Vector3, sekme: float, surtunme: float) -> StaticBody3D:
 	var g := StaticBody3D.new()
 	var f := PhysicsMaterial.new()
 	f.bounce = sekme
@@ -68,6 +68,7 @@ func _kati(boyut: Vector3, yer: Vector3, sekme: float, surtunme: float) -> void:
 	g.add_child(c)
 	g.position = yer
 	add_child(g)
+	return g
 
 func _cubuk(a: Vector3, b: Vector3) -> void:
 	var g := StaticBody3D.new()
@@ -110,8 +111,14 @@ func _kale() -> void:
 	add_child(file)
 	# yan ve üst filenin dışında ince duvarlar: dışarıdan gelen top içeri girmesin
 	for k: float in [-x - 0.22, x + 0.22]:
-		_kati(Vector3(0.04, 1.6, 1.5), Vector3(k, 0.8, -1.0), 0.0, 0.8)
-	_kati(Vector3(2 * x, 0.04, 0.95), Vector3(0, y + 0.02, -0.55), 0.0, 0.8)
+		_dis.append(_kati(Vector3(0.04, 1.6, 1.5), Vector3(k, 0.8, -1.0), 0.0, 0.8))
+	_dis.append(_kati(Vector3(2 * x, 0.04, 0.95), Vector3(0, y + 0.02, -0.55), 0.0, 0.8))
+
+var _dis: Array[StaticBody3D] = []
+## Top kaleye girince dış duvarlar kalkar: içeriden yalnız file karşılar
+func dis_duvar(acik: bool) -> void:
+	for d in _dis:
+		d.collision_layer = 1 if acik else 0
 
 func _kutu(boyut: Vector3, yer: Vector3, m: Material) -> void:
 	var b := MeshInstance3D.new()

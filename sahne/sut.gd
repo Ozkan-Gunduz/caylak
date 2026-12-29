@@ -186,6 +186,7 @@ func yeni() -> void:
 	Engine.time_scale = 1.0
 	top_yeri = Vector3(randf_range(-9.0, 9.0) * B, TOP_R, (randf_range(21.0, 29.0) - 6.0) * B)
 	top.freeze = true
+	saha.dis_duvar(true)
 	top.linear_damp = 0.15
 	top.linear_velocity = Vector3.ZERO
 	top.angular_velocity = Vector3.ZERO
@@ -735,8 +736,7 @@ func _gol_mu(p: Vector3) -> bool:
 	_gol_kamerasi(p)
 	sarsinti = 0.25
 	Input.vibrate_handheld(60)
-	Engine.time_scale = 0.35
-	get_tree().create_timer(0.45, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
+	saha.dis_duvar(false)
 	oyuncu.oynat("yumruk", 0.3)
 	arkadas.oynat("yumruk", 0.35)
 	for o in rakipler:
@@ -753,8 +753,8 @@ func _gol_kamerasi(p: Vector3) -> void:
 	if kam_gecis:
 		kam_gecis.kill()
 	kam_gecis = create_tween().set_ignore_time_scale(true)
-	kam_gecis.tween_method(_kam_ara.bind(kam_eski[0], b, float(kam_eski[1]), 42.0), 0.0, 1.0, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	kam_gecis.tween_interval(1.5)
+	kam_gecis.tween_method(_kam_ara.bind(kam_eski[0], b, float(kam_eski[1]), 42.0), 0.0, 1.0, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	kam_gecis.tween_interval(1.25)
 	kam_gecis.tween_method(_kam_ara.bind(b, kam_eski[0], 42.0, float(kam_eski[1])), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 
 func _kam_ara(u: float, a: Transform3D, b: Transform3D, f0: float, f1: float) -> void:

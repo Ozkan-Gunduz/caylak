@@ -58,7 +58,7 @@ func _ready() -> void:
 				if q >= 0 and not (_sabit[k] and _sabit[q]):
 					_ia.append(k)
 					_ib.append(q)
-					_il.append(_yer[k].distance_to(_yer[q]) * 1.015)
+					_il.append(_yer[k].distance_to(_yer[q]) * 1.002)
 	_p = _yer.duplicate()
 	_o = _yer.duplicate()
 	_resim = Image.create_empty(SUT, SAT, false, Image.FORMAT_RGBAF)
@@ -137,9 +137,9 @@ func _taban() -> void:
 	m.albedo_color = Color("d9dde8")
 	m.roughness = 0.45
 	var kose := _kesit(4.0 / (SAT - 1))
+	# yerde çerçeve; üst köşeler geriye doğru yere çakılı ince halatlarla gerilir
 	for c: Array in [[Vector3(-X, 0.03, 0), Vector3(-X, 0.03, -2.0), 0.028], [Vector3(X, 0.03, 0), Vector3(X, 0.03, -2.0), 0.028], [Vector3(-X, 0.03, -2.0), Vector3(X, 0.03, -2.0), 0.028],
-			[Vector3(-X, Y, 0), Vector3(-X, kose.y, kose.x), 0.018], [Vector3(X, Y, 0), Vector3(X, kose.y, kose.x), 0.018],
-			[Vector3(-X, kose.y, kose.x), Vector3(-X, 0.03, -2.0), 0.018], [Vector3(X, kose.y, kose.x), Vector3(X, 0.03, -2.0), 0.018]]:
+			[Vector3(-X, kose.y, kose.x), Vector3(-X - 0.55, 0.0, -3.5), 0.007], [Vector3(X, kose.y, kose.x), Vector3(X + 0.55, 0.0, -3.5), 0.007]]:
 		var a: Vector3 = c[0]
 		var b: Vector3 = c[1]
 		var k := CylinderMesh.new()
@@ -215,14 +215,14 @@ func _topla(p: Vector3, dt: float) -> bool:
 	var v := top.linear_velocity
 	var vn := v.dot(n)
 	# ilk santimler boşluk, sonra ipler hızla gerilir
-	var kuv := 60.0 * derin + 520.0 * derin * derin
-	kuv += (13.0 if vn > 0.0 else 26.0) * vn * smoothstep(0.0, 0.25, derin)
+	var kuv := 200.0 * derin + 1700.0 * derin * derin
+	kuv += (12.0 if vn > 0.0 else 14.0) * vn * smoothstep(0.0, 0.25, derin)
 	v -= n * maxf(kuv, 0.0) * dt if vn > 0.0 else n * maxf(kuv, -4.0) * dt
 	# file topu fırlatmaz, bırakır
-	if v.dot(n) < -1.4:
-		v += n * (-1.4 - v.dot(n)) * minf(1.0, 40.0 * dt)
+	if v.dot(n) < -2.8:
+		v += n * (-2.8 - v.dot(n)) * minf(1.0, 40.0 * dt)
 	# ip sürtünmesi
-	v -= (v - n * v.dot(n)) * minf(1.0, 3.2 * dt)
+	v -= (v - n * v.dot(n)) * minf(1.0, 2.0 * dt)
 	top.linear_velocity = v
 	top.angular_velocity *= exp(-8.0 * dt)
 	en_derin = maxf(en_derin, derin)
@@ -232,8 +232,8 @@ func _topla(p: Vector3, dt: float) -> bool:
 	return true
 
 func _yuru(h: float, topp: Vector3) -> void:
-	var son := exp(-1.5 * h)
-	var don := 16.0 * h * h
+	var son := exp(-2.3 * h)
+	var don := 105.0 * h * h
 	var var_top := topp.y > -10.0
 	for k in _p.size():
 		if _sabit[k]:
@@ -253,7 +253,7 @@ func _yuru(h: float, topp: Vector3) -> void:
 			var f := u - _il[q]
 			# ip yalnız gerilince çeker, toplanınca hafifçe direnir
 			if f < 0.0:
-				f *= 0.08
+				f *= 0.22
 			if u < 1e-5:
 				continue
 			d *= f / u

@@ -31,7 +31,7 @@ void vertex() {
 	float s = dot(d, yon);
 	float lat = length(d - yon * s);
 	float h = 0.135 - lat * lat * 2.1;
-	float k = smoothstep(0.62, 0.30, lat) * step(-0.75, s);
+	float k = smoothstep(0.62, 0.30, lat) * step(-0.75, s) * smoothstep(0.0, 0.18, kenar); // direğe bağlı kenar kopmasın
 	float m = max(h - s + 0.03, 0.0);
 	float it = m * m / (m + 0.03) * k;
 	VERTEX += yon * it;

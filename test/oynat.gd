@@ -255,7 +255,7 @@ func _dibine(x0: float, x: float, y: float, resim: String) -> void:
 			n += 1
 			if n < 40 and n % 2 == 0 or n in [50, 70, 100]:
 				satir += " %d:(%.2f %.2f %.2f)" % [n, p.x, p.y, p.z]
-			if resim != "" and n in [1, 3, 5, 7, 9, 12, 16, 22, 30, 45]:
+			if resim != "" and n in [3, 6, 9, 12, 15, 19, 24, 30, 40, 55, 75]:
 				await _kare("%s_%02d" % [resim, n])
 	print("   ", satir, "  ", sahne.yazi, " direk ", sahne.direk)
 
