@@ -224,6 +224,8 @@ func _topla(p: Vector3, dt: float) -> bool:
 	# ip sürtünmesi
 	v -= (v - n * v.dot(n)) * minf(1.0, 2.0 * dt)
 	top.linear_velocity = v
+	# fileye değen top hızını kaybeder, kale içinde uzun uzun yuvarlanmaz
+	top.linear_damp = maxf(top.linear_damp, 2.8)
 	top.angular_velocity *= exp(-8.0 * dt)
 	en_derin = maxf(en_derin, derin)
 	_uyanik = 4.0
