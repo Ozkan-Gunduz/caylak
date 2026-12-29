@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+yor: 6 değer, en büyük fark 0.0
+pencere: 12 değer, en büyük fark 0.0
+halka: 72 değer, en büyük fark 0.0
+hiz: 16 değer, en büyük fark 0.0
+kaleci: 96 değer, en büyük fark 0.00000000000635
+gelisim: 36 değer, en büyük fark 0.0
+donen: 54 değer, en büyük fark 0.00000000000632
+SONUÇ: 292/292 tuttu

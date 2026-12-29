@@ -1,0 +1,66 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1msavepack[22m | Started Packing (102 steps)[39m[0m
+[   1% ] [90m[1msavepack[22m | Storing File: res://kod/cim.gdshader[39m[0m
+[   3% ] [90m[1msavepack[22m | Storing File: res://kod/file.gdc[39m[0m
+[   6% ] [90m[1msavepack[22m | Storing File: res://kod/file.gdshader[39m[0m
+[   9% ] [90m[1msavepack[22m | Storing File: res://kod/forma.gdshader[39m[0m
+[  12% ] [90m[1msavepack[22m | Storing File: res://kod/gok.gdshader[39m[0m
+[  15% ] [90m[1msavepack[22m | Storing File: res://kod/kurallar.gdc[39m[0m
+[  18% ] [90m[1msavepack[22m | Storing File: res://kod/oyuncu.gdc[39m[0m
+[  21% ] [90m[1msavepack[22m | Storing File: res://kod/saha.gdc[39m[0m
+[  24% ] [90m[1msavepack[22m | Storing File: res://kod/top.gdshader[39m[0m
+[  27% ] [90m[1msavepack[22m | Storing File: res://kod/uzaktribun.gdshader[39m[0m
+[  30% ] [90m[1msavepack[22m | Storing File: res://sahne/sut.gdc[39m[0m
+[  33% ] [90m[1msavepack[22m | Storing File: res://.godot/exported/133200997/export-8e794fca66f532060574b65efbeb8787-sut.scn[39m[0m
+[  35% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_0.bin[39m[0m
+[  38% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_1.bin[39m[0m
+[  41% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_4.bin[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/baslik.ttf-182ca47197e5bed93411efb900955e20.fontdata[39m[0m
+[  44% ] [90m[1msavepack[22m | Storing File: res://varlik/baslik.ttf.import[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/forma_arkadas.png-612a9189cf235f49494c59fc25f2fe15.ctex[39m[0m
+[  47% ] [90m[1msavepack[22m | Storing File: res://varlik/forma_arkadas.png.import[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/forma_ev.png-5faf03ac78617ea29a6500837d2621b2.ctex[39m[0m
+[  50% ] [90m[1msavepack[22m | Storing File: res://varlik/forma_ev.png.import[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/forma_kaleci.png-9024db2999ad7ba4dbd76e950197f1f7.ctex[39m[0m
+[  52% ] [90m[1msavepack[22m | Storing File: res://varlik/forma_kaleci.png.import[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/forma_rakip.png-22a98f1b4a459d85806a3d5dded781a8.ctex[39m[0m
+[  55% ] [90m[1msavepack[22m | Storing File: res://varlik/forma_rakip.png.import[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/oyuncu.glb-ec74b1836739ff8a677b5f5e59ae8d5c.scn[39m[0m
+[  58% ] [90m[1msavepack[22m | Storing File: res://varlik/oyuncu.glb.import[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/oyuncu_forma_ev.png-56d59dc7215a883c7c23f8e4f0a69ecd.ctex[39m[0m
+[  61% ] [90m[1msavepack[22m | Storing File: res://varlik/oyuncu_forma_ev.png.import[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/oyuncu_normal.png-297bef285d273b33e0cea6b357860216.ctex[39m[0m
+[  64% ] [90m[1msavepack[22m | Storing File: res://varlik/oyuncu_normal.png.import[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://.godot/imported/oyuncu_oyuncu_normal.png-f525bab88349a3566cb470aa0c33d67e.ctex[39m[0m
+[  66% ] [90m[1msavepack[22m | Storing File: res://varlik/oyuncu_oyuncu_normal.png.import[39m[0m
+[  69% ] [90m[1msavepack[22m | Storing File: res://veri/denge.json[39m[0m
+[  72% ] [90m[1msavepack[22m | Storing File: res://veri/metinler.json[39m[0m
+[  75% ] [90m[1msavepack[22m | Storing File: res://veri/yuzler.json[39m[0m
+[  78% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_7.bin[39m[0m
+[  81% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_9.bin[39m[0m
+[  84% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_3.bin[39m[0m
+[  87% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_5.bin[39m[0m
+[  90% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_8.bin[39m[0m
+[  93% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_2.bin[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://varlik/yuz_6.bin[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://kod/file.gd.remap[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://kod/kurallar.gd.remap[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://kod/oyuncu.gd.remap[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://kod/saha.gd.remap[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://sahne/sut.gd.remap[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://sahne/sut.tscn.remap[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://.godot/global_script_class_cache.cfg[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://.godot/uid_cache.bin[39m[0m
+[  96% ] [90m[1msavepack[22m | Storing File: res://project.binary[39m[0m
+[92m[ DONE ][39m [1msavepack[22m
+[0m

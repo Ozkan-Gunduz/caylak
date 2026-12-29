@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+DİREK [3.7, 0.3] çarpma 1 önce 23.2 sonra 10.3 m/sn, tepe 0.33 m, DÖNEN TOP SENDE
+DİREK [3.72, 1.1] çarpma 1 önce 23.2 sonra 10.4 m/sn, tepe 1.22 m, DÖNEN TOP SENDE
+DİREK [3.76, 1.9] çarpma 1 önce 23.2 sonra 10.8 m/sn, tepe 2.17 m, DÖNEN TOP SENDE
+DİREK [-3.7, 0.8] çarpma 1 önce 23.2 sonra 10.4 m/sn, tepe 0.88 m, DÖNEN TOP SENDE
+DİREK [1.0, 2.5] çarpma 1 önce 23.2 sonra 11.1 m/sn, tepe 2.45 m, DÖNEN TOP SENDE
+DİREK [-2.0, 2.46] çarpma 1 önce 23.2 sonra 12.2 m/sn, tepe 2.43 m, DÖNEN TOP SENDE
+DİREK [3.68, 2.44] çarpma 2 önce 23.2 sonra 11.2 m/sn, tepe 2.36 m, DÖNEN TOP SENDE
+FİLE [0.0, 1.0] esneme 1.1 m, en geri z -2.84, son yer (0.1, 0.11, -1.44), GOL
+FİLE [-2.4, 1.7] esneme 1.25 m, en geri z -2.68, son yer (-2.88, 0.11, -1.23), GOL
+FİLE [3.2, 0.4] esneme 0.57 m, en geri z -2.4, son yer (2.09, 0.11, -1.33), GOL
+FİLE [-3.4, 2.1] esneme 0.59 m, en geri z -1.8, son yer (-2.78, 0.11, -1.42), GOL
+FİLE [1.5, 2.2] esneme 0.66 m, en geri z -1.94, son yer (3.48, 0.11, -1.36), GOL
+FİLE [3.45, 1.2] esneme 0.58 m, en geri z -2.13, son yer (2.11, 0.11, -1.51), GOL
+KALECİ 0.4 0.15  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ 0.4 0.6  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ 0.4 1.0  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ 0.4 1.5  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ 0.4 2.1  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ -1.3 0.15  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ -1.3 0.6  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ -1.3 1.0  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ -1.3 1.5  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ -1.3 2.1  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ 2.6 0.15  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ 2.6 0.6  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ 2.6 1.0  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ 2.6 1.5  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+KALECİ 2.6 2.1  temas 0.0  tutarken en çok 0.0  en alçak 0.0
+DÖNEN: { &"ben": 50, &"arkadas": 19, &"savunma": 56, &"disari": 0 }
+SONUÇ: 271 şut, 90 gol  { "yeşil/KALECİ ÇELDİ": 35, "sarı/GOL": 18, "yeşil/GOL": 67, "sarı/SAVUNMA UZAKLAŞTIRDI": 25, "yeşil/SAVUNMA UZAKLAŞTIRDI": 31, "sarı/KALECİ TUTTU": 8, "sarı/KALECİ ÇELDİ": 16 }
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
